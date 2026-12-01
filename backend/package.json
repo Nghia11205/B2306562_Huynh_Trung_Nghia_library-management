@@ -1,0 +1,19 @@
+{
+  "name": "quan-ly-muon-sach-backend",
+  "version": "1.0.0",
+  "description": "Backend API cho He thong Quan ly Muon Sach Thu Vien (CT449)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node seed.js"
+  },
+  "keywords": [
+    "ct449",
+    "mevn",
+    "mongodb",
+    "express"
+  ],
+  "license": "ISC"
+}
+
