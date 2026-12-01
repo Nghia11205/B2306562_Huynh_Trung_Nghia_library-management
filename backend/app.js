@@ -4,6 +4,8 @@ const cors = require("cors");
 const MongoDB = require("./app/utils/mongodb.util");
 const { notFoundHandler, errorHandler } = require("./app/middlewares/error.middleware");
 const authRouter = require("./app/routes/auth.route");
+const publisherRouter = require("./app/routes/publisher.route");
+const categoryRouter = require("./app/routes/category.route");
 
 const app = express();
 
@@ -52,8 +54,10 @@ app.get("/api/health", async (req, res, next) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/publishers", publisherRouter);
+app.use("/api/categories", categoryRouter);
 
-// TODO (Phase 2): Gắn các router nghiệp vụ còn lại tại đây (/api/books, /api/publishers, ...)
+// TODO (Phase 2): Gắn các router nghiệp vụ còn lại tại đây (/api/books, /api/borrows, ...)
 
 app.use(notFoundHandler);
 app.use(errorHandler);
