@@ -6,6 +6,7 @@ const { notFoundHandler, errorHandler } = require("./app/middlewares/error.middl
 const authRouter = require("./app/routes/auth.route");
 const publisherRouter = require("./app/routes/publisher.route");
 const categoryRouter = require("./app/routes/category.route");
+const bookRouter = require("./app/routes/book.route");
 
 const app = express();
 
@@ -56,8 +57,9 @@ app.get("/api/health", async (req, res, next) => {
 app.use("/api/auth", authRouter);
 app.use("/api/publishers", publisherRouter);
 app.use("/api/categories", categoryRouter);
+app.use("/api/books", bookRouter);
 
-// TODO (Phase 2): Gắn các router nghiệp vụ còn lại tại đây (/api/books, /api/borrows, ...)
+// TODO (Phase 2): Gắn các router nghiệp vụ còn lại tại đây (/api/borrows, /api/notifications, ...)
 
 app.use(notFoundHandler);
 app.use(errorHandler);
