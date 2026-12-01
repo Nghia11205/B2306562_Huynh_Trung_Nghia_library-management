@@ -7,6 +7,7 @@ const authRouter = require("./app/routes/auth.route");
 const publisherRouter = require("./app/routes/publisher.route");
 const categoryRouter = require("./app/routes/category.route");
 const bookRouter = require("./app/routes/book.route");
+const notificationRouter = require("./app/routes/notification.route");
 
 const app = express();
 
@@ -58,8 +59,9 @@ app.use("/api/auth", authRouter);
 app.use("/api/publishers", publisherRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/books", bookRouter);
+app.use("/api/notifications", notificationRouter);
 
-// TODO (Phase 2): Gắn các router nghiệp vụ còn lại tại đây (/api/borrows, /api/notifications, ...)
+// TODO (Phase 2): Gắn các router nghiệp vụ còn lại tại đây (/api/borrows, /api/reviews, ...)
 
 app.use(notFoundHandler);
 app.use(errorHandler);
