@@ -12,6 +12,8 @@ import RegisterView from "@/views/reader/RegisterView.vue";
 import AdminLoginView from "@/views/admin/AdminLoginView.vue";
 import DashboardView from "@/views/admin/DashboardView.vue";
 import AdminBorrowsView from "@/views/admin/AdminBorrowsView.vue";
+import AdminBooksView from "@/views/admin/AdminBooksView.vue";
+import AdminCatalogView from "@/views/admin/AdminCatalogView.vue";
 import PlaceholderView from "@/views/PlaceholderView.vue";
 
 const routes = [
@@ -92,13 +94,13 @@ const routes = [
             {
                 path: "books",
                 name: "admin-books",
-                component: PlaceholderView,
+                component: AdminBooksView,
                 meta: { title: "Quản lý Kho sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
                 path: "catalog",
                 name: "admin-catalog",
-                component: PlaceholderView,
+                component: AdminCatalogView,
                 meta: { title: "Quản lý NXB & Thể loại", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
