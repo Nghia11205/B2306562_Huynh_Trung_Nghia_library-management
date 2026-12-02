@@ -235,7 +235,7 @@ onMounted(loadStaffNotifications);
                         </div>
                     </div>
 
-                    <div class="text-end small d-none sm-block d-sm-block">
+                    <div class="text-end small d-none d-sm-block">
                         <div class="fw-semibold lh-sm">{{ authStore.displayName }}</div>
                         <div class="text-secondary" style="font-size: 0.75rem">
                             {{ authStore.user?.MSNV }} • {{ authStore.role }}

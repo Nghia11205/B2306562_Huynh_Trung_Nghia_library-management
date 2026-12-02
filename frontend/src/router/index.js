@@ -1,21 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import ReaderLayout from "@/layouts/ReaderLayout.vue";
-import AdminLayout from "@/layouts/AdminLayout.vue";
 import HomeView from "@/views/reader/HomeView.vue";
-import BookDetailView from "@/views/reader/BookDetailView.vue";
-import BorrowCartView from "@/views/reader/BorrowCartView.vue";
-import ProfileView from "@/views/reader/ProfileView.vue";
-import NotificationsView from "@/views/reader/NotificationsView.vue";
-import LoginView from "@/views/reader/LoginView.vue";
-import RegisterView from "@/views/reader/RegisterView.vue";
-import AdminLoginView from "@/views/admin/AdminLoginView.vue";
-import DashboardView from "@/views/admin/DashboardView.vue";
-import AdminBorrowsView from "@/views/admin/AdminBorrowsView.vue";
-import AdminBooksView from "@/views/admin/AdminBooksView.vue";
-import AdminCatalogView from "@/views/admin/AdminCatalogView.vue";
-import AdminReadersView from "@/views/admin/AdminReadersView.vue";
-import AdminStaffsView from "@/views/admin/AdminStaffsView.vue";
 
 const routes = [
     // Cổng Độc giả sử dụng khung ReaderLayout
@@ -32,88 +18,88 @@ const routes = [
             {
                 path: "books/:id",
                 name: "book-detail",
-                component: BookDetailView,
+                component: () => import("@/views/reader/BookDetailView.vue"),
                 meta: { title: "Chi tiết sách — Thư viện Trực tuyến" },
             },
             {
                 path: "login",
                 name: "login",
-                component: LoginView,
+                component: () => import("@/views/reader/LoginView.vue"),
                 meta: { title: "Đăng nhập Độc giả", guestOnly: true },
             },
             {
                 path: "register",
                 name: "register",
-                component: RegisterView,
+                component: () => import("@/views/reader/RegisterView.vue"),
                 meta: { title: "Đăng ký thẻ thư viện", guestOnly: true },
             },
             {
                 path: "cart",
                 name: "borrow-cart",
-                component: BorrowCartView,
+                component: () => import("@/views/reader/BorrowCartView.vue"),
                 meta: { title: "Giỏ mượn sách", requiresAuth: true, roles: ["USER"] },
             },
             {
                 path: "profile",
                 name: "reader-profile",
-                component: ProfileView,
+                component: () => import("@/views/reader/ProfileView.vue"),
                 meta: { title: "Hồ sơ & Lịch sử mượn trả", requiresAuth: true, roles: ["USER"] },
             },
             {
                 path: "notifications",
                 name: "notifications",
-                component: NotificationsView,
+                component: () => import("@/views/reader/NotificationsView.vue"),
                 meta: { title: "Thông báo của tôi", requiresAuth: true, roles: ["USER"] },
             },
         ],
     },
 
-    // Cổng Quản trị (Thủ thư & Quản trị viên)
+    // Cổng Quản trị (tách chunk riêng cho AdminLayout & Chart.js)
     {
         path: "/admin/login",
         name: "admin-login",
-        component: AdminLoginView,
+        component: () => import("@/views/admin/AdminLoginView.vue"),
         meta: { title: "Đăng nhập Cổng Quản trị", guestOnly: true },
     },
     {
         path: "/admin",
-        component: AdminLayout,
+        component: () => import("@/layouts/AdminLayout.vue"),
         meta: { requiresAuth: true, roles: ["STAFF", "ADMIN"] },
         children: [
             {
                 path: "",
                 name: "admin-dashboard",
-                component: DashboardView,
+                component: () => import("@/views/admin/DashboardView.vue"),
                 meta: { title: "Tổng quan Thư viện", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
                 path: "borrows",
                 name: "admin-borrows",
-                component: AdminBorrowsView,
+                component: () => import("@/views/admin/AdminBorrowsView.vue"),
                 meta: { title: "Quản lý Mượn – Trả sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
                 path: "books",
                 name: "admin-books",
-                component: AdminBooksView,
+                component: () => import("@/views/admin/AdminBooksView.vue"),
                 meta: { title: "Quản lý Kho sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
                 path: "catalog",
                 name: "admin-catalog",
-                component: AdminCatalogView,
+                component: () => import("@/views/admin/AdminCatalogView.vue"),
                 meta: { title: "Quản lý NXB & Thể loại", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
                 path: "readers",
                 name: "admin-readers",
-                component: AdminReadersView,
+                component: () => import("@/views/admin/AdminReadersView.vue"),
                 meta: { title: "Quản lý Độc giả", requiresAuth: true, roles: ["ADMIN"] },
             },
             {
                 path: "staffs",
                 name: "admin-staffs",
-                component: AdminStaffsView,
+                component: () => import("@/views/admin/AdminStaffsView.vue"),
                 meta: { title: "Quản lý Nhân viên", requiresAuth: true, roles: ["ADMIN"] },
             },
         ],
