@@ -1,7 +1,6 @@
 <script setup>
 import { ref, watch } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
-import { Collapse } from "bootstrap";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 import { adminService } from "@/services/admin.service";
@@ -17,6 +16,7 @@ const quickSearch = ref(String(route.query.search || ""));
 const notifications = ref([]);
 const unreadCount = ref(0);
 const navbarCollapseRef = ref(null);
+const navbarTogglerRef = ref(null);
 
 watch(
     () => route.query.search,
@@ -68,7 +68,7 @@ watch(
     () => [authStore.isAuthenticated, authStore.role, route.fullPath],
     () => {
         if (navbarCollapseRef.value?.classList.contains("show")) {
-            Collapse.getOrCreateInstance(navbarCollapseRef.value).hide();
+            navbarTogglerRef.value?.click();
         }
         loadUnreadNotifications();
     },
@@ -110,6 +110,7 @@ function handleLogout() {
                     </RouterLink>
 
                     <button
+                        ref="navbarTogglerRef"
                         class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
