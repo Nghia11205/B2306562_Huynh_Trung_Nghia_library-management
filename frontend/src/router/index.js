@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import ReaderLayout from "@/layouts/ReaderLayout.vue";
+import AdminLayout from "@/layouts/AdminLayout.vue";
 import HomeView from "@/views/reader/HomeView.vue";
 import BookDetailView from "@/views/reader/BookDetailView.vue";
 import BorrowCartView from "@/views/reader/BorrowCartView.vue";
@@ -9,6 +10,7 @@ import NotificationsView from "@/views/reader/NotificationsView.vue";
 import LoginView from "@/views/reader/LoginView.vue";
 import RegisterView from "@/views/reader/RegisterView.vue";
 import AdminLoginView from "@/views/admin/AdminLoginView.vue";
+import DashboardView from "@/views/admin/DashboardView.vue";
 import PlaceholderView from "@/views/PlaceholderView.vue";
 
 const routes = [
@@ -71,39 +73,46 @@ const routes = [
     },
     {
         path: "/admin",
-        name: "admin-dashboard",
-        component: PlaceholderView,
-        meta: { title: "Tổng quan Thư viện", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
-    },
-    {
-        path: "/admin/borrows",
-        name: "admin-borrows",
-        component: PlaceholderView,
-        meta: { title: "Quản lý Mượn – Trả sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
-    },
-    {
-        path: "/admin/books",
-        name: "admin-books",
-        component: PlaceholderView,
-        meta: { title: "Quản lý Kho sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
-    },
-    {
-        path: "/admin/catalog",
-        name: "admin-catalog",
-        component: PlaceholderView,
-        meta: { title: "Quản lý NXB & Thể loại", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
-    },
-    {
-        path: "/admin/readers",
-        name: "admin-readers",
-        component: PlaceholderView,
-        meta: { title: "Quản lý Độc giả", requiresAuth: true, roles: ["ADMIN"] },
-    },
-    {
-        path: "/admin/staffs",
-        name: "admin-staffs",
-        component: PlaceholderView,
-        meta: { title: "Quản lý Nhân viên", requiresAuth: true, roles: ["ADMIN"] },
+        component: AdminLayout,
+        meta: { requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+        children: [
+            {
+                path: "",
+                name: "admin-dashboard",
+                component: DashboardView,
+                meta: { title: "Tổng quan Thư viện", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+            },
+            {
+                path: "borrows",
+                name: "admin-borrows",
+                component: PlaceholderView,
+                meta: { title: "Quản lý Mượn – Trả sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+            },
+            {
+                path: "books",
+                name: "admin-books",
+                component: PlaceholderView,
+                meta: { title: "Quản lý Kho sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+            },
+            {
+                path: "catalog",
+                name: "admin-catalog",
+                component: PlaceholderView,
+                meta: { title: "Quản lý NXB & Thể loại", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+            },
+            {
+                path: "readers",
+                name: "admin-readers",
+                component: PlaceholderView,
+                meta: { title: "Quản lý Độc giả", requiresAuth: true, roles: ["ADMIN"] },
+            },
+            {
+                path: "staffs",
+                name: "admin-staffs",
+                component: PlaceholderView,
+                meta: { title: "Quản lý Nhân viên", requiresAuth: true, roles: ["ADMIN"] },
+            },
+        ],
     },
 
     // Điều hướng mặc định nếu không khớp route
