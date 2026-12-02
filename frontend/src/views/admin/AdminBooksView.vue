@@ -9,6 +9,7 @@ import { normalizeBookCoverFile } from "@/utils/image";
 const books = ref([]);
 const publishers = ref([]);
 const categories = ref([]);
+const brokenImages = reactive({});
 const pagination = ref({ page: 1, limit: 10, total: 0, totalPages: 1 });
 
 const filters = reactive({
@@ -325,10 +326,11 @@ onMounted(() => {
                                     style="width: 44px; height: 58px; background-color: var(--lib-primary-soft)"
                                 >
                                     <img
-                                        v-if="resolveImageUrl(book.HinhAnh)"
+                                        v-if="resolveImageUrl(book.HinhAnh) && !brokenImages[book.MaSach]"
                                         :src="resolveImageUrl(book.HinhAnh)"
                                         :alt="book.TenSach"
                                         class="w-100 h-100 object-fit-cover"
+                                        @error="brokenImages[book.MaSach] = true"
                                     />
                                     <i v-else class="bi bi-book text-secondary"></i>
                                 </div>

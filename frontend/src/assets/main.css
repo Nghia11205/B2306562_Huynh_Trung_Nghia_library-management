@@ -291,6 +291,18 @@ a:hover {
     transform: scale(0.98);
 }
 
+@media (min-width: 768px) {
+    .border-md-start {
+        border-left: 1px solid var(--lib-border) !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .border-lg-start {
+        border-left: 1px solid var(--lib-border) !important;
+    }
+}
+
 @media (max-width: 575.98px) {
     .lib-table thead th,
     .lib-table tbody td {

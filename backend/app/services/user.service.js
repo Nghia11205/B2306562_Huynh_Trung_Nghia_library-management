@@ -270,6 +270,7 @@ class UserService {
                 trangThai === "BiKhoa"
                     ? `Tài khoản ${existing.MSNV} đã bị quản trị viên tạm khóa.`
                     : `Tài khoản ${existing.MSNV} đã được mở khóa và có thể đăng nhập trở lại.`,
+            LienKet: "/admin",
         });
 
         return {

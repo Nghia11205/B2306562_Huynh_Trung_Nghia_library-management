@@ -46,10 +46,11 @@ class StatsService {
                 .collection("theodoimuonsach")
                 .aggregate([{ $group: { _id: null, tongTienPhat: { $sum: "$TienPhat" } } }])
                 .toArray(),
-            // Thống kê số lượt đăng ký/mượn theo từng tháng (trừ phiếu chưa bàn giao hay dựa vào NgayDangKy)
+            // Thống kê số lượt mượn theo từng tháng (không tính phiếu đã hủy hoặc bị từ chối)
             db
                 .collection("theodoimuonsach")
                 .aggregate([
+                    { $match: { TrangThai: { $nin: ["DaHuy", "TuChoi"] } } },
                     {
                         $addFields: {
                             mocThoiGian: { $ifNull: ["$NgayMuon", "$NgayDangKy"] },

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
@@ -17,6 +17,14 @@ const emit = defineEmits(["add-to-cart"]);
 const authStore = useAuthStore();
 const cartStore = useCartStore();
 
+const imgBroken = ref(false);
+watch(
+    () => props.book.HinhAnh,
+    () => {
+        imgBroken.value = false;
+    }
+);
+
 const coverUrl = computed(() => resolveImageUrl(props.book.HinhAnh));
 const inCart = computed(() => cartStore.hasBook(props.book.MaSach));
 const isOutOfStock = computed(() => (props.book.SoQuyen || 0) <= 0);
@@ -25,7 +33,13 @@ const isOutOfStock = computed(() => (props.book.SoQuyen || 0) <= 0);
 <template>
     <div class="lib-card book-card h-100 d-flex flex-column overflow-hidden">
         <RouterLink :to="`/books/${book.MaSach}`" class="book-cover-box text-decoration-none">
-            <img v-if="coverUrl" :src="coverUrl" :alt="book.TenSach" />
+            <img
+                v-if="coverUrl && !imgBroken"
+                :src="coverUrl"
+                :alt="book.TenSach"
+                loading="lazy"
+                @error="imgBroken = true"
+            />
             <div v-else class="book-cover-placeholder">
                 <i class="bi bi-book fs-1 opacity-75"></i>
                 <div

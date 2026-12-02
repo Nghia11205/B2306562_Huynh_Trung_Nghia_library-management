@@ -19,7 +19,8 @@ import { formatCurrency, getStatusLabel } from "@/utils/format";
 ChartJS.register(Title, Tooltip, Legend, BarElement, ArcElement, CategoryScale, LinearScale);
 
 const months = ref(6);
-const loading = ref(true);
+const initialLoading = ref(true);
+const refetching = ref(false);
 const errorMessage = ref("");
 const stats = ref({
     summary: {
@@ -105,7 +106,9 @@ const statusItems = computed(() => {
 });
 
 async function fetchOverview() {
-    loading.value = true;
+    if (!initialLoading.value) {
+        refetching.value = true;
+    }
     errorMessage.value = "";
     try {
         const data = await adminService.getOverviewStats({ months: months.value });
@@ -113,7 +116,8 @@ async function fetchOverview() {
     } catch (error) {
         errorMessage.value = getErrorMessage(error, "Không thể tải số liệu thống kê");
     } finally {
-        loading.value = false;
+        initialLoading.value = false;
+        refetching.value = false;
     }
 }
 
@@ -140,7 +144,7 @@ onMounted(fetchOverview);
             </div>
         </div>
 
-        <div v-if="loading" class="lib-card p-5 text-center text-secondary small">
+        <div v-if="initialLoading" class="lib-card p-5 text-center text-secondary small">
             <div class="spinner-border spinner-border-sm me-2"></div>Đang tổng hợp số liệu thống kê...
         </div>
 
@@ -149,7 +153,7 @@ onMounted(fetchOverview);
             <button type="button" class="btn btn-sm btn-lib-primary" @click="fetchOverview">Thử lại</button>
         </div>
 
-        <template v-else>
+        <div v-else class="book-grid-wrap" :class="{ 'is-refetching': refetching }">
             <!-- 4 Thẻ chỉ số tổng quan -->
             <div class="row g-3 mb-4">
                 <div class="col-12 col-sm-6 col-xl-3">
@@ -284,6 +288,6 @@ onMounted(fetchOverview);
                     </div>
                 </div>
             </div>
-        </template>
+        </div>
     </div>
 </template>

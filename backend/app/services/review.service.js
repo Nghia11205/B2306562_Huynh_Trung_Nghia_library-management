@@ -87,7 +87,10 @@ class ReviewService {
         let canReview = false;
 
         if (optionalUser && optionalUser.userType === "DOCGIA") {
-            const [existingReview, borrowedRecord] = await Promise.all([
+            const [reader, existingReview, borrowedRecord] = await Promise.all([
+                db
+                    .collection("docgia")
+                    .findOne({ MaDocGia: optionalUser.code }, { projection: { TrangThai: 1 } }),
                 db.collection("danhgia").findOne({ MaSach: book.MaSach, MaDocGia: optionalUser.code }),
                 db.collection("theodoimuonsach").findOne({
                     MaSach: book.MaSach,
@@ -97,7 +100,7 @@ class ReviewService {
             ]);
 
             hasReviewed = Boolean(existingReview);
-            canReview = Boolean(borrowedRecord) && !hasReviewed;
+            canReview = Boolean(reader && reader.TrangThai !== "BiKhoa") && Boolean(borrowedRecord) && !hasReviewed;
         }
 
         return {

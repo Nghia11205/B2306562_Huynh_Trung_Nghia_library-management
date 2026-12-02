@@ -413,20 +413,21 @@ onMounted(loadData);
                         <i class="bi bi-check-circle me-1"></i>{{ actionMessage }}
                     </div>
 
-                    <div v-if="loadingBorrows" class="text-center text-secondary py-4 small">
-                        <div class="spinner-border spinner-border-sm me-2"></div>Đang tải phiếu mượn...
-                    </div>
+                    <div style="min-height: 240px">
+                        <div v-if="loadingBorrows" class="text-center text-secondary py-4 small">
+                            <div class="spinner-border spinner-border-sm me-2"></div>Đang tải phiếu mượn...
+                        </div>
 
-                    <div v-else-if="borrowError" class="alert alert-danger small mb-0">
-                        {{ borrowError }}
-                    </div>
+                        <div v-else-if="borrowError" class="alert alert-danger small mb-0">
+                            {{ borrowError }}
+                        </div>
 
-                    <div v-else-if="!filteredBorrows.length" class="text-center text-secondary py-5 small">
-                        <i class="bi bi-journal-text fs-2 d-block mb-2"></i>
-                        Chưa có phiếu mượn nào trong mục này.
-                    </div>
+                        <div v-else-if="!filteredBorrows.length" class="text-center text-secondary py-5 small">
+                            <i class="bi bi-journal-text fs-2 d-block mb-2"></i>
+                            Chưa có phiếu mượn nào trong mục này.
+                        </div>
 
-                    <div v-else class="d-flex flex-column gap-3">
+                        <div v-else class="d-flex flex-column gap-3">
                         <div v-for="item in filteredBorrows" :key="item._id" class="border rounded p-3">
                             <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
                                 <div>
@@ -510,6 +511,7 @@ onMounted(loadData);
                                     <i class="bi bi-star me-1"></i>Đánh giá sách
                                 </RouterLink>
                             </div>
+                        </div>
                         </div>
                     </div>
                 </div>

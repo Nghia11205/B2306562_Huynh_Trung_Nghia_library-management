@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
@@ -9,6 +9,7 @@ import { resolveImageUrl } from "@/utils/format";
 
 const authStore = useAuthStore();
 const cartStore = useCartStore();
+const brokenImages = reactive({});
 
 const activeBorrowCount = ref(0);
 const loadingQuota = ref(true);
@@ -140,10 +141,11 @@ onMounted(loadQuota);
                                 style="width: 60px; height: 80px; background-color: var(--lib-primary-soft)"
                             >
                                 <img
-                                    v-if="resolveImageUrl(item.HinhAnh)"
+                                    v-if="resolveImageUrl(item.HinhAnh) && !brokenImages[item.MaSach]"
                                     :src="resolveImageUrl(item.HinhAnh)"
                                     :alt="item.TenSach"
                                     class="w-100 h-100 object-fit-cover"
+                                    @error="brokenImages[item.MaSach] = true"
                                 />
                                 <i v-else class="bi bi-book fs-4" style="color: var(--lib-primary)"></i>
                             </RouterLink>

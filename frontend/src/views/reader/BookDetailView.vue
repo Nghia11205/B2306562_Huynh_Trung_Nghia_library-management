@@ -25,6 +25,8 @@ const hasReviewed = ref(false);
 const loading = ref(true);
 const errorMessage = ref("");
 const actionNotice = ref("");
+const actionOk = ref(true);
+const imgBroken = ref(false);
 
 const reviewForm = reactive({
     SoSao: 5,
@@ -48,6 +50,7 @@ async function loadData() {
     const idOrCode = route.params.id;
     loading.value = true;
     errorMessage.value = "";
+    imgBroken.value = false;
 
     try {
         const [bookData, reviewData] = await Promise.all([
@@ -77,6 +80,7 @@ function handleAddToCart() {
         return;
     }
     const result = cartStore.addBook(book.value);
+    actionOk.value = Boolean(result.ok);
     actionNotice.value = result.message;
 }
 
@@ -168,7 +172,12 @@ onMounted(loadData);
                 <div class="row g-4">
                     <div class="col-12 col-md-4 col-lg-3">
                         <div class="book-cover-box rounded border">
-                            <img v-if="coverUrl" :src="coverUrl" :alt="book.TenSach" />
+                            <img
+                                v-if="coverUrl && !imgBroken"
+                                :src="coverUrl"
+                                :alt="book.TenSach"
+                                @error="imgBroken = true"
+                            />
                             <div v-else class="book-cover-placeholder">
                                 <i class="bi bi-book fs-1 opacity-75"></i>
                                 <div class="fw-semibold px-2">{{ book.TenSach }}</div>
@@ -237,7 +246,11 @@ onMounted(loadData);
                             </p>
                         </div>
 
-                        <div v-if="actionNotice" class="alert alert-info py-2 small mb-3">
+                        <div
+                            v-if="actionNotice"
+                            class="alert py-2 small mb-3"
+                            :class="actionOk ? 'alert-success' : 'alert-warning'"
+                        >
                             {{ actionNotice }}
                         </div>
 

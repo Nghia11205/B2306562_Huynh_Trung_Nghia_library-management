@@ -30,8 +30,11 @@ async function handleSubmit() {
             SoDienThoai: form.SoDienThoai.trim(),
             Password: form.Password,
         });
+        const rawRedirect = route.query.redirect;
         const redirectTarget =
-            typeof route.query.redirect === "string" ? route.query.redirect : "/admin";
+            typeof rawRedirect === "string" && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+                ? rawRedirect
+                : "/admin";
         router.push(redirectTarget);
     } catch (error) {
         errorMessage.value = getErrorMessage(error, "Đăng nhập không thành công");

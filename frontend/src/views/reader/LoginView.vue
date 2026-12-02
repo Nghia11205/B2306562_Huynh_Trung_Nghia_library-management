@@ -30,7 +30,11 @@ async function handleSubmit() {
             DienThoai: form.DienThoai.trim(),
             MatKhau: form.MatKhau,
         });
-        const redirectTarget = typeof route.query.redirect === "string" ? route.query.redirect : "/";
+        const rawRedirect = route.query.redirect;
+        const redirectTarget =
+            typeof rawRedirect === "string" && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+                ? rawRedirect
+                : "/";
         router.push(redirectTarget);
     } catch (error) {
         errorMessage.value = getErrorMessage(error, "Đăng nhập không thành công");

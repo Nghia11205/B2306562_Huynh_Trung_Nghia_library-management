@@ -217,7 +217,10 @@ onMounted(loadStaffNotifications);
                                 {{ unreadCount > 9 ? "9+" : unreadCount }}
                             </span>
                         </button>
-                        <div class="dropdown-menu dropdown-menu-end shadow-sm p-0" style="width: 320px">
+                        <div
+                            class="dropdown-menu dropdown-menu-end shadow-sm p-0"
+                            style="width: min(320px, calc(100vw - 24px))"
+                        >
                             <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between small">
                                 <span class="fw-semibold">Thông báo hệ thống</span>
                                 <button

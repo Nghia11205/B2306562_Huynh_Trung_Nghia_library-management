@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import { authService } from "@/services/auth.service";
+import { useCartStore } from "@/stores/cart.store";
 
 const TOKEN_KEY = "ct449_token";
 const USER_KEY = "ct449_user";
@@ -29,6 +30,10 @@ export const useAuthStore = defineStore("auth", () => {
     );
 
     function setSession(newToken, newUser) {
+        const prevCode = user.value?.code;
+        if (newUser?.role !== "USER" || (prevCode && prevCode !== newUser?.code)) {
+            useCartStore().clear();
+        }
         token.value = newToken;
         user.value = newUser;
         initialized.value = true;
@@ -41,6 +46,7 @@ export const useAuthStore = defineStore("auth", () => {
         user.value = null;
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
+        useCartStore().clear();
     }
 
     async function register(payload) {

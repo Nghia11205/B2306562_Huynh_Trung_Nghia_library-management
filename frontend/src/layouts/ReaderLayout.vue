@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+import { Collapse } from "bootstrap";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 import { adminService } from "@/services/admin.service";
@@ -15,6 +16,7 @@ const cartStore = useCartStore();
 const quickSearch = ref(String(route.query.search || ""));
 const notifications = ref([]);
 const unreadCount = ref(0);
+const navbarCollapseRef = ref(null);
 
 watch(
     () => route.query.search,
@@ -65,6 +67,9 @@ async function handleNotificationClick(item) {
 watch(
     () => [authStore.isAuthenticated, authStore.role, route.fullPath],
     () => {
+        if (navbarCollapseRef.value?.classList.contains("show")) {
+            Collapse.getOrCreateInstance(navbarCollapseRef.value).hide();
+        }
         loadUnreadNotifications();
     },
     { immediate: true }
@@ -116,7 +121,7 @@ function handleLogout() {
                         <span class="navbar-toggler-icon"></span>
                     </button>
 
-                    <div id="readerNavbar" class="collapse navbar-collapse gap-3 mt-3 mt-lg-0">
+                    <div id="readerNavbar" ref="navbarCollapseRef" class="collapse navbar-collapse gap-3 mt-3 mt-lg-0">
                         <!-- Ô tìm kiếm nhanh -->
                         <form class="d-flex flex-grow-1 mx-lg-3" style="max-width: 460px" @submit.prevent="handleQuickSearch">
                             <div class="input-group">
@@ -191,7 +196,10 @@ function handleLogout() {
                                             {{ unreadCount > 9 ? "9+" : unreadCount }}
                                         </span>
                                     </button>
-                                    <div class="dropdown-menu dropdown-menu-end shadow-sm p-0" style="width: 340px">
+                                    <div
+                                        class="dropdown-menu dropdown-menu-end shadow-sm p-0"
+                                        style="width: min(340px, calc(100vw - 24px))"
+                                    >
                                         <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between small">
                                             <span class="fw-semibold">Thông báo của tôi</span>
                                             <button
@@ -337,7 +345,9 @@ function handleLogout() {
                                 <RouterLink to="/register">Đăng ký thẻ thư viện</RouterLink>
                             </li>
                             <li>
-                                <RouterLink to="/admin/login">Dành cho Thủ thư &amp; Quản trị</RouterLink>
+                                <RouterLink :to="authStore.isStaff ? '/admin' : '/admin/login'">
+                                    Dành cho Thủ thư &amp; Quản trị
+                                </RouterLink>
                             </li>
                         </ul>
                     </div>
