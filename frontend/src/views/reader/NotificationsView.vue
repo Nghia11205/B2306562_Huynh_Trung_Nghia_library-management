@@ -1,22 +1,27 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { adminService } from "@/services/admin.service";
 import { getErrorMessage } from "@/services/api";
 import { formatDateTime } from "@/utils/format";
 
 const notifications = ref([]);
 const unreadCount = ref(0);
-const unreadOnly = ref(false);
+const activeTab = ref("all"); // 'all' | 'unread'
 const loading = ref(true);
 const errorMessage = ref("");
+
+const visibleNotifications = computed(() => {
+    if (activeTab.value === "unread") {
+        return notifications.value.filter((item) => !item.DaDoc);
+    }
+    return notifications.value;
+});
 
 async function fetchNotifications() {
     loading.value = true;
     errorMessage.value = "";
     try {
-        const data = await adminService.getNotifications({
-            unreadOnly: unreadOnly.value ? "true" : undefined,
-        });
+        const data = await adminService.getNotifications({ limit: 50 });
         notifications.value = data.notifications || [];
         unreadCount.value = data.unreadCount || 0;
     } catch (error) {
@@ -32,9 +37,6 @@ async function handleMarkRead(item) {
         const data = await adminService.markNotificationRead(item._id);
         item.DaDoc = true;
         unreadCount.value = data.unreadCount ?? Math.max(0, unreadCount.value - 1);
-        if (unreadOnly.value) {
-            notifications.value = notifications.value.filter((n) => n._id !== item._id);
-        }
     } catch (error) {
         alert(getErrorMessage(error, "Không thể cập nhật thông báo"));
     }
@@ -44,11 +46,7 @@ async function handleMarkAllRead() {
     try {
         await adminService.markAllNotificationsRead();
         unreadCount.value = 0;
-        if (unreadOnly.value) {
-            notifications.value = [];
-        } else {
-            notifications.value = notifications.value.map((n) => ({ ...n, DaDoc: true }));
-        }
+        notifications.value = notifications.value.map((n) => ({ ...n, DaDoc: true }));
     } catch (error) {
         alert(getErrorMessage(error, "Không thể đánh dấu tất cả đã đọc"));
     }
@@ -70,18 +68,18 @@ onMounted(fetchNotifications);
                 <button
                     type="button"
                     class="btn btn-sm"
-                    :class="!unreadOnly ? 'btn-lib-primary' : 'btn-lib-outline'"
-                    @click="unreadOnly = false; fetchNotifications()"
+                    :class="activeTab === 'all' ? 'btn-lib-primary' : 'btn-lib-outline'"
+                    @click="activeTab = 'all'"
                 >
-                    Tất cả
+                    Tất cả ({{ notifications.length }})
                 </button>
                 <button
                     type="button"
                     class="btn btn-sm"
-                    :class="unreadOnly ? 'btn-lib-primary' : 'btn-lib-outline'"
-                    @click="unreadOnly = true; fetchNotifications()"
+                    :class="activeTab === 'unread' ? 'btn-lib-primary' : 'btn-lib-outline'"
+                    @click="activeTab = 'unread'"
                 >
-                    Chưa đọc
+                    Chưa đọc ({{ unreadCount }})
                 </button>
                 <button
                     v-if="unreadCount > 0"
@@ -94,52 +92,54 @@ onMounted(fetchNotifications);
             </div>
         </div>
 
-        <div v-if="loading" class="lib-card p-5 text-center text-secondary small">
-            <div class="spinner-border spinner-border-sm me-2"></div>Đang tải thông báo...
-        </div>
+        <div style="min-height: 260px">
+            <div v-if="loading" class="lib-card p-5 text-center text-secondary small">
+                <div class="spinner-border spinner-border-sm me-2"></div>Đang tải thông báo...
+            </div>
 
-        <div v-else-if="errorMessage" class="lib-card p-4 text-center text-danger small">
-            {{ errorMessage }}
-        </div>
+            <div v-else-if="errorMessage" class="lib-card p-4 text-center text-danger small">
+                {{ errorMessage }}
+            </div>
 
-        <div v-else-if="!notifications.length" class="lib-card p-5 text-center text-secondary small">
-            <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
-            Không có thông báo nào.
-        </div>
+            <div v-else-if="!visibleNotifications.length" class="lib-card p-5 text-center text-secondary small">
+                <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+                {{ activeTab === "unread" ? "Không có thông báo chưa đọc nào." : "Không có thông báo nào." }}
+            </div>
 
-        <div v-else class="d-flex flex-column gap-2">
-            <div
-                v-for="item in notifications"
-                :key="item._id"
-                class="lib-card p-3 d-flex align-items-start justify-content-between gap-3"
-                :style="!item.DaDoc ? 'background-color: var(--lib-surface-warm); border-color: #e5d5bc' : ''"
-            >
-                <div class="d-flex gap-3">
-                    <span
-                        class="mt-2 rounded-circle flex-shrink-0"
-                        :style="{
-                            width: '10px',
-                            height: '10px',
-                            backgroundColor: item.DaDoc ? '#d1d5db' : 'var(--lib-accent)',
-                        }"
-                    ></span>
-                    <div>
-                        <div class="fw-semibold mb-1">{{ item.TieuDe }}</div>
-                        <p class="small text-secondary mb-1">{{ item.NoiDung }}</p>
-                        <div class="text-secondary" style="font-size: 0.78rem">
-                            {{ formatDateTime(item.ThoiGian) }}
+            <div v-else class="d-flex flex-column gap-2">
+                <div
+                    v-for="item in visibleNotifications"
+                    :key="item._id"
+                    class="lib-card p-3 d-flex align-items-start justify-content-between gap-3"
+                    :style="!item.DaDoc ? 'background-color: var(--lib-surface-warm); border-color: #e5d5bc' : ''"
+                >
+                    <div class="d-flex gap-3">
+                        <span
+                            class="mt-2 rounded-circle flex-shrink-0"
+                            :style="{
+                                width: '10px',
+                                height: '10px',
+                                backgroundColor: item.DaDoc ? '#d1d5db' : 'var(--lib-accent)',
+                            }"
+                        ></span>
+                        <div>
+                            <div class="fw-semibold mb-1">{{ item.TieuDe }}</div>
+                            <p class="small text-secondary mb-1">{{ item.NoiDung }}</p>
+                            <div class="text-secondary" style="font-size: 0.78rem">
+                                {{ formatDateTime(item.ThoiGian) }}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <button
-                    v-if="!item.DaDoc"
-                    type="button"
-                    class="btn btn-sm btn-lib-outline text-nowrap flex-shrink-0"
-                    @click="handleMarkRead(item)"
-                >
-                    Đánh dấu đã đọc
-                </button>
+                    <button
+                        v-if="!item.DaDoc"
+                        type="button"
+                        class="btn btn-sm btn-lib-outline text-nowrap flex-shrink-0"
+                        @click="handleMarkRead(item)"
+                    >
+                        Đánh dấu đã đọc
+                    </button>
+                </div>
             </div>
         </div>
     </div>

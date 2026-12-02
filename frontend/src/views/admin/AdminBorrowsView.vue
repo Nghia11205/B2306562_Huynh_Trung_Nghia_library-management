@@ -19,7 +19,8 @@ const pagination = ref({ page: 1, limit: 12, total: 0, totalPages: 1 });
 const activeTab = ref("TatCa"); // TatCa | QuaHan | ChoDuyet | ChoNhan | DangMuon | DaTra | MatSach | TuChoi | DaHuy
 const search = ref("");
 const page = ref(1);
-const loading = ref(true);
+const initialLoading = ref(true);
+const refetching = ref(false);
 const errorMessage = ref("");
 const actionMessage = ref("");
 const busyId = ref("");
@@ -57,7 +58,9 @@ const rejectSuggestions = [
 ];
 
 async function fetchBorrows() {
-    loading.value = true;
+    if (!initialLoading.value) {
+        refetching.value = true;
+    }
     errorMessage.value = "";
     try {
         const params = { page: page.value, limit: 12 };
@@ -75,7 +78,8 @@ async function fetchBorrows() {
     } catch (error) {
         errorMessage.value = getErrorMessage(error, "Không thể tải danh sách phiếu mượn");
     } finally {
-        loading.value = false;
+        initialLoading.value = false;
+        refetching.value = false;
     }
 }
 
@@ -258,7 +262,7 @@ onMounted(fetchBorrows);
 
         <!-- Bảng danh sách phiếu -->
         <div class="lib-card overflow-hidden">
-            <div v-if="loading" class="p-5 text-center text-secondary small">
+            <div v-if="initialLoading" class="p-5 text-center text-secondary small">
                 <div class="spinner-border spinner-border-sm me-2"></div>Đang tải danh sách phiếu mượn...
             </div>
 
@@ -266,12 +270,18 @@ onMounted(fetchBorrows);
                 {{ errorMessage }}
             </div>
 
-            <div v-else-if="!borrows.length" class="p-5 text-center text-secondary small">
-                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                Không có phiếu mượn nào phù hợp với điều kiện lọc hiện tại.
-            </div>
+            <div
+                v-else
+                class="book-grid-wrap"
+                :class="{ 'is-refetching': refetching }"
+                style="min-height: 260px"
+            >
+                <div v-if="!borrows.length" class="p-5 text-center text-secondary small">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    Không có phiếu mượn nào phù hợp với điều kiện lọc hiện tại.
+                </div>
 
-            <div v-else class="table-responsive">
+                <div v-else class="table-responsive">
                 <table class="table lib-table">
                     <thead>
                         <tr>
@@ -429,6 +439,7 @@ onMounted(fetchBorrows);
                         Sau
                     </button>
                 </div>
+            </div>
             </div>
         </div>
 

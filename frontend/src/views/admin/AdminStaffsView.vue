@@ -13,7 +13,8 @@ const filters = reactive({
     chucVu: "",
     trangThai: "",
 });
-const loading = ref(true);
+const initialLoading = ref(true);
+const refetching = ref(false);
 const errorMessage = ref("");
 const actionMessage = ref("");
 const actionError = ref("");
@@ -33,7 +34,9 @@ const form = reactive({
 });
 
 async function fetchStaffs() {
-    loading.value = true;
+    if (!initialLoading.value) {
+        refetching.value = true;
+    }
     errorMessage.value = "";
     try {
         const params = {};
@@ -46,7 +49,8 @@ async function fetchStaffs() {
     } catch (error) {
         errorMessage.value = getErrorMessage(error, "Không thể tải danh sách nhân viên");
     } finally {
-        loading.value = false;
+        initialLoading.value = false;
+        refetching.value = false;
     }
 }
 
@@ -174,7 +178,7 @@ onMounted(fetchStaffs);
         </div>
 
         <div class="lib-card overflow-hidden">
-            <div v-if="loading" class="p-5 text-center text-secondary small">
+            <div v-if="initialLoading" class="p-5 text-center text-secondary small">
                 <div class="spinner-border spinner-border-sm me-2"></div>Đang tải danh sách nhân viên...
             </div>
 
@@ -182,11 +186,17 @@ onMounted(fetchStaffs);
                 {{ errorMessage }}
             </div>
 
-            <div v-else-if="!staffs.length" class="p-5 text-center text-secondary small">
-                Không có tài khoản nhân viên nào phù hợp.
-            </div>
+            <div
+                v-else
+                class="book-grid-wrap"
+                :class="{ 'is-refetching': refetching }"
+                style="min-height: 220px"
+            >
+                <div v-if="!staffs.length" class="p-5 text-center text-secondary small">
+                    Không có tài khoản nhân viên nào phù hợp.
+                </div>
 
-            <div v-else class="table-responsive">
+                <div v-else class="table-responsive">
                 <table class="table lib-table">
                     <thead>
                         <tr>
@@ -249,6 +259,7 @@ onMounted(fetchStaffs);
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 

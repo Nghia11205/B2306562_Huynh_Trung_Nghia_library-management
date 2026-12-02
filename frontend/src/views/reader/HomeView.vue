@@ -1,10 +1,10 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { onMounted, ref } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
+import heroImage from "@/assets/library-hero.jpg";
 import BookCard from "@/components/BookCard.vue";
 import { bookService } from "@/services/book.service";
 import { catalogService } from "@/services/catalog.service";
-import { getErrorMessage } from "@/services/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 
@@ -13,34 +13,15 @@ const router = useRouter();
 const authStore = useAuthStore();
 const cartStore = useCartStore();
 
-const books = ref([]);
-const publishers = ref([]);
+const featuredBooks = ref([]);
 const categories = ref([]);
-const pagination = ref({
-    page: 1,
-    limit: 8,
-    total: 0,
-    totalPages: 1,
-});
-
-const filters = reactive({
-    search: String(route.query.search || ""),
-    maTheLoai: String(route.query.maTheLoai || ""),
-    maNXB: String(route.query.maNXB || ""),
-    inStock: route.query.inStock === "true",
-    sort: String(route.query.sort || "newest"),
-    page: Number(route.query.page) || 1,
-});
-
-const loading = ref(false);
-const errorMessage = ref("");
+const totalTitles = ref(0);
+const availableTitles = ref(0);
+const searchKeyword = ref("");
+const loading = ref(true);
 const toastMessage = ref("");
 const toastType = ref("success");
 let toastTimer = null;
-
-const hasActiveFilters = computed(
-    () => Boolean(filters.search || filters.maTheLoai || filters.maNXB || filters.inStock)
-);
 
 function showToast(message, type = "success") {
     toastMessage.value = message;
@@ -51,72 +32,29 @@ function showToast(message, type = "success") {
     }, 3000);
 }
 
-async function loadCatalogOptions() {
-    try {
-        const [pubData, catData] = await Promise.all([
-            catalogService.getPublishers(),
-            catalogService.getCategories(),
-        ]);
-        publishers.value = pubData.publishers || [];
-        categories.value = catData.categories || [];
-    } catch {
-        // Không chặn danh sách sách nếu dropdown danh mục tải lỗi tạm thời
-    }
+function handleHeroSearch() {
+    const q = searchKeyword.value.trim();
+    router.push(q ? { path: "/books", query: { search: q } } : { path: "/books" });
 }
 
-async function fetchBooks() {
+async function loadHomeData() {
     loading.value = true;
-    errorMessage.value = "";
     try {
-        const params = {
-            page: filters.page,
-            limit: 8,
-            sort: filters.sort,
-        };
-        if (filters.search.trim()) params.search = filters.search.trim();
-        if (filters.maTheLoai) params.maTheLoai = filters.maTheLoai;
-        if (filters.maNXB) params.maNXB = filters.maNXB;
-        if (filters.inStock) params.inStock = "true";
+        const [popularRes, inStockRes, categoriesRes] = await Promise.all([
+            bookService.getBooks({ sort: "popular", page: 1, limit: 3 }),
+            bookService.getBooks({ inStock: "true", page: 1, limit: 1 }),
+            catalogService.getCategories(),
+        ]);
 
-        const data = await bookService.getBooks(params);
-        books.value = data.books || [];
-        pagination.value = data.pagination || { page: 1, limit: 8, total: 0, totalPages: 1 };
-    } catch (error) {
-        errorMessage.value = getErrorMessage(error, "Không thể tải danh sách sách");
+        featuredBooks.value = popularRes.books || [];
+        totalTitles.value = popularRes.pagination?.total || 0;
+        availableTitles.value = inStockRes.pagination?.total || 0;
+        categories.value = categoriesRes.categories || [];
+    } catch {
+        // Giữ bố cục trang chủ ổn định nếu API chưa sẵn sàng
     } finally {
         loading.value = false;
     }
-}
-
-function applyFilters(resetPage = true) {
-    if (resetPage) filters.page = 1;
-    const query = {};
-    if (filters.search.trim()) query.search = filters.search.trim();
-    if (filters.maTheLoai) query.maTheLoai = filters.maTheLoai;
-    if (filters.maNXB) query.maNXB = filters.maNXB;
-    if (filters.inStock) query.inStock = "true";
-    if (filters.sort !== "newest") query.sort = filters.sort;
-    if (filters.page > 1) query.page = String(filters.page);
-
-    router.replace({ path: "/", query });
-    fetchBooks();
-}
-
-function resetFilters() {
-    filters.search = "";
-    filters.maTheLoai = "";
-    filters.maNXB = "";
-    filters.inStock = false;
-    filters.sort = "newest";
-    filters.page = 1;
-    applyFilters(false);
-}
-
-function goToPage(pageNumber) {
-    if (pageNumber < 1 || pageNumber > pagination.value.totalPages) return;
-    filters.page = pageNumber;
-    applyFilters(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function handleAddToCart(book) {
@@ -132,231 +70,183 @@ function handleAddToCart(book) {
     showToast(result.message, result.ok ? "success" : "warning");
 }
 
-watch(
-    () => route.query.search,
-    (newSearch) => {
-        const clean = String(newSearch || "");
-        if (clean !== filters.search) {
-            filters.search = clean;
-            filters.page = 1;
-            fetchBooks();
-        }
-    }
-);
-
-onMounted(() => {
-    loadCatalogOptions();
-    fetchBooks();
-});
+onMounted(loadHomeData);
 </script>
 
 <template>
-    <div class="container">
-        <!-- Phần đầu trang gọn gàng, đi thẳng vào tra cứu -->
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-3 border-bottom">
-            <div>
-                <h1 class="h4 fw-bold mb-1" style="color: var(--lib-primary)">
-                    Tra cứu danh mục sách thư viện
-                </h1>
-                <p class="text-secondary small mb-0">
-                    Tìm kiếm đầu sách theo tên, tác giả, thể loại hoặc kiểm tra số quyển còn trong kho.
+    <div class="container lib-fade-up">
+        <!-- Hero Banner với ảnh kệ sách thật & thanh tìm kiếm nhanh -->
+        <section
+            class="rounded-3 overflow-hidden position-relative text-white mb-4 border"
+            style="border-color: #163946 !important"
+        >
+            <img
+                :src="heroImage"
+                alt="Không gian giá sách thư viện"
+                class="position-absolute top-0 start-0 w-100 h-100"
+                style="object-fit: cover; object-position: center"
+            />
+            <div
+                class="position-absolute top-0 start-0 w-100 h-100"
+                style="
+                    background: linear-gradient(
+                        90deg,
+                        rgba(16, 38, 47, 0.92) 0%,
+                        rgba(16, 38, 47, 0.78) 54%,
+                        rgba(16, 38, 47, 0.36) 100%
+                    );
+                "
+            ></div>
+
+            <div class="position-relative p-4 p-md-5" style="z-index: 1; max-width: 720px">
+                <p class="small fw-semibold text-uppercase mb-2" style="color: #f3c88b; letter-spacing: 0.06em">
+                    Cổng thông tin Thư viện
                 </p>
-            </div>
-            <div v-if="authStore.isReader" class="small text-secondary">
-                Hạn mức giỏ mượn hiện tại:
-                <strong style="color: var(--lib-accent)">{{ cartStore.count }} / 3 quyển</strong>
-            </div>
-        </div>
 
-        <div class="row g-4">
-            <!-- Cột trái: Bộ lọc -->
-            <aside class="col-12 col-lg-3">
-                <div class="lib-card p-3 p-md-4 sticky-lg-top" style="top: 84px">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <h2 class="h6 fw-bold mb-0">
-                            <i class="bi bi-funnel me-1"></i>Bộ lọc tìm kiếm
-                        </h2>
-                        <button
-                            v-if="hasActiveFilters"
-                            type="button"
-                            class="btn btn-sm btn-link p-0 text-decoration-none"
-                            @click="resetFilters"
-                        >
-                            Đặt lại
+                <h1 class="h2 fw-bold mb-3 lh-sm" style="font-size: clamp(1.65rem, 2.8vw, 2.25rem)">
+                    Tra cứu học liệu và đăng ký mượn sách trực tuyến
+                </h1>
+
+                <p class="mb-4 text-white-50" style="color: rgba(255, 255, 255, 0.85) !important; max-width: 560px">
+                    Kiểm tra số lượng sách còn tại kho theo thời gian thực, đặt giữ sách trực tuyến và nhận sách trực tiếp tại quầy thủ thư.
+                </p>
+
+                <!-- Tìm kiếm nhanh chuyển sang trang Tra cứu -->
+                <form class="mb-3" @submit.prevent="handleHeroSearch">
+                    <div class="input-group input-group-lg shadow-sm" style="max-width: 560px">
+                        <input
+                            v-model="searchKeyword"
+                            type="search"
+                            class="form-control border-0 fs-6"
+                            placeholder="Nhập tên sách, tác giả hoặc mã sách..."
+                            aria-label="Tìm kiếm sách"
+                        />
+                        <button type="submit" class="btn btn-lib-accent px-4 fs-6 fw-semibold">
+                            <i class="bi bi-search me-1"></i>Tra cứu
                         </button>
                     </div>
+                </form>
 
-                    <form @submit.prevent="applyFilters(true)" class="d-flex flex-column gap-3">
-                        <div>
-                            <label class="form-label small fw-medium mb-1">Từ khóa</label>
-                            <input
-                                v-model="filters.search"
-                                type="search"
-                                class="form-control form-control-sm"
-                                placeholder="Tên sách, tác giả, mã..."
-                            />
-                        </div>
-
-                        <div>
-                            <label class="form-label small fw-medium mb-1">Thể loại</label>
-                            <select
-                                v-model="filters.maTheLoai"
-                                class="form-select form-select-sm"
-                                @change="applyFilters(true)"
-                            >
-                                <option value="">Tất cả thể loại</option>
-                                <option
-                                    v-for="cat in categories"
-                                    :key="cat.MaTheLoai"
-                                    :value="cat.MaTheLoai"
-                                >
-                                    {{ cat.TenTheLoai }} ({{ cat.SoDauSach }})
-                                </option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="form-label small fw-medium mb-1">Nhà xuất bản</label>
-                            <select
-                                v-model="filters.maNXB"
-                                class="form-select form-select-sm"
-                                @change="applyFilters(true)"
-                            >
-                                <option value="">Tất cả nhà xuất bản</option>
-                                <option
-                                    v-for="pub in publishers"
-                                    :key="pub.MaNXB"
-                                    :value="pub.MaNXB"
-                                >
-                                    {{ pub.TenNXB }} ({{ pub.SoDauSach }})
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="form-check">
-                            <input
-                                id="inStockCheck"
-                                v-model="filters.inStock"
-                                class="form-check-input"
-                                type="checkbox"
-                                @change="applyFilters(true)"
-                            />
-                            <label class="form-check-label small" for="inStockCheck">
-                                Chỉ hiển thị sách còn trong kho
-                            </label>
-                        </div>
-
-                        <button type="submit" class="btn btn-sm btn-lib-primary w-100">
-                            <i class="bi bi-search me-1"></i>Áp dụng lọc
-                        </button>
-                    </form>
+                <div class="d-flex flex-wrap align-items-center gap-3 small">
+                    <RouterLink to="/books" class="text-white text-decoration-underline fw-medium">
+                        Mở danh mục &amp; bộ lọc đầy đủ
+                    </RouterLink>
+                    <span class="opacity-50">•</span>
+                    <RouterLink
+                        v-if="!authStore.isAuthenticated"
+                        to="/register"
+                        class="text-white text-decoration-underline fw-medium"
+                    >
+                        Đăng ký thẻ độc giả
+                    </RouterLink>
+                    <RouterLink
+                        v-else-if="authStore.isReader"
+                        to="/profile"
+                        class="text-white text-decoration-underline fw-medium"
+                    >
+                        Xem phiếu mượn của tôi
+                    </RouterLink>
                 </div>
-            </aside>
+            </div>
+        </section>
 
-            <!-- Cột phải: Kết quả sách & Phân trang -->
-            <section class="col-12 col-lg-9">
-                <!-- Thanh thông tin số lượng & sắp xếp -->
-                <div class="lib-card-warm px-3 py-2 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <div class="small text-secondary">
-                        Hiển thị <strong>{{ books.length }}</strong> / <strong>{{ pagination.total }}</strong> đầu sách
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <label for="sortSelect" class="small text-secondary text-nowrap mb-0">Sắp xếp:</label>
-                        <select
-                            id="sortSelect"
-                            v-model="filters.sort"
-                            class="form-select form-select-sm"
-                            style="width: auto"
-                            @change="applyFilters(true)"
-                        >
-                            <option value="newest">Mới cập nhật</option>
-                            <option value="popular">Mượn nhiều nhất</option>
-                            <option value="name_asc">Tên sách A – Z</option>
-                            <option value="price_asc">Đơn giá tăng dần</option>
-                            <option value="price_desc">Đơn giá giảm dần</option>
-                        </select>
+        <!-- Thanh thông số thư viện gọn gàng -->
+        <section class="lib-card p-3 p-md-4 mb-5">
+            <div class="row g-3 text-center text-md-start">
+                <div class="col-6 col-md-3">
+                    <div class="text-secondary small mb-1">Kho đầu sách</div>
+                    <div class="h5 fw-bold mb-0" style="color: var(--lib-primary)">
+                        {{ totalTitles }} đầu sách
                     </div>
                 </div>
-
-                <!-- Đang tải -->
-                <div v-if="loading" class="lib-card p-5 text-center text-secondary">
-                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-                    Đang tải danh mục sách...
-                </div>
-
-                <!-- Lỗi tải dữ liệu -->
-                <div v-else-if="errorMessage" class="lib-card p-4 text-center">
-                    <div class="text-danger mb-2">
-                        <i class="bi bi-exclamation-triangle me-1"></i>{{ errorMessage }}
+                <div class="col-6 col-md-3 border-md-start">
+                    <div class="text-secondary small mb-1">Sẵn sàng phục vụ</div>
+                    <div class="h5 fw-bold mb-0" style="color: var(--lib-primary)">
+                        {{ availableTitles }} đầu sách
                     </div>
-                    <button type="button" class="btn btn-sm btn-lib-primary" @click="fetchBooks">
-                        Thử lại
-                    </button>
                 </div>
+                <div class="col-6 col-md-3">
+                    <div class="text-secondary small mb-1">Hạn mức lưu thông</div>
+                    <div class="h5 fw-bold mb-0" style="color: var(--lib-primary)">Tối đa 3 quyển</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="text-secondary small mb-1">Thời hạn mượn</div>
+                    <div class="h5 fw-bold mb-0" style="color: var(--lib-primary)">14 ngày / lượt</div>
+                </div>
+            </div>
+        </section>
 
-                <!-- Không có kết quả -->
-                <div v-else-if="!books.length" class="lib-card p-5 text-center">
-                    <i class="bi bi-journal-x fs-1 text-secondary d-block mb-2"></i>
-                    <div class="fw-semibold mb-1">Không tìm thấy đầu sách phù hợp</div>
-                    <p class="text-secondary small mb-3">
-                        Thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt điều kiện lọc.
+        <!-- Danh mục thể loại -->
+        <section v-if="categories.length" class="mb-5">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--lib-primary)">Danh mục thể loại</h2>
+                <RouterLink to="/books" class="small fw-medium">
+                    Tất cả sách <i class="bi bi-arrow-right ms-1"></i>
+                </RouterLink>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3">
+                <div v-for="cat in categories" :key="cat.MaTheLoai" class="col">
+                    <RouterLink
+                        :to="{ path: '/books', query: { maTheLoai: cat.MaTheLoai } }"
+                        class="lib-card book-card p-3 d-flex flex-column justify-content-between h-100 text-decoration-none"
+                    >
+                        <div class="fw-semibold text-dark mb-1">{{ cat.TenTheLoai }}</div>
+                        <div class="small text-secondary">{{ cat.SoDauSach }} đầu sách</div>
+                    </RouterLink>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sách được mượn nhiều (3 card trên 1 hàng) -->
+        <section class="mb-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1" style="color: var(--lib-primary)">Sách được mượn nhiều</h2>
+                    <p class="small text-secondary mb-0">
+                        Những giáo trình và đầu sách được bạn đọc lựa chọn thường xuyên.
                     </p>
-                    <button v-if="hasActiveFilters" type="button" class="btn btn-sm btn-lib-outline" @click="resetFilters">
-                        Xem tất cả đầu sách
-                    </button>
                 </div>
+                <RouterLink to="/books" class="btn btn-sm btn-lib-outline px-3">
+                    Tra cứu toàn bộ danh mục <i class="bi bi-arrow-right ms-1"></i>
+                </RouterLink>
+            </div>
 
-                <!-- Lưới sách -->
-                <template v-else>
-                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3">
-                        <div v-for="book in books" :key="book.MaSach" class="col">
-                            <BookCard :book="book" @add-to-cart="handleAddToCart" />
-                        </div>
+            <div v-if="loading" class="lib-card p-5 text-center text-secondary small">
+                <div class="spinner-border spinner-border-sm me-2"></div>Đang tải sách nổi bật...
+            </div>
+
+            <div v-else class="row row-cols-1 row-cols-md-3 g-4">
+                <div v-for="book in featuredBooks" :key="book.MaSach" class="col">
+                    <BookCard :book="book" @add-to-cart="handleAddToCart" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Thông tin phục vụ tại quầy -->
+        <section class="lib-card p-4 mb-3" style="background-color: var(--lib-surface-warm); border-color: #e6dfd5">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-lg-8">
+                    <h3 class="h6 fw-bold mb-2" style="color: var(--lib-primary)">
+                        Thông tin tiếp nhận &amp; trả sách tại quầy
+                    </h3>
+                    <p class="small text-secondary mb-0">
+                        Khi phiếu đăng ký mượn được thủ thư duyệt, bạn đọc vui lòng mang thẻ sinh viên / mã thẻ đến quầy thư viện để nhận sách trong giờ làm việc. Mỗi phiếu được gia hạn trực tuyến thêm 7 ngày trước hạn trả.
+                    </p>
+                </div>
+                <div class="col-12 col-lg-4 small text-secondary border-lg-start">
+                    <div class="mb-1">
+                        <strong class="text-dark">Thứ 2 – Thứ 6:</strong> 07:30 – 17:00
                     </div>
+                    <div class="mb-1">
+                        <strong class="text-dark">Thứ 7:</strong> 08:00 – 11:30
+                    </div>
+                    <div>
+                        <strong class="text-dark">Địa điểm:</strong> Khu II, Đường 3/2, Q. Ninh Kiều, TP. Cần Thơ
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                    <!-- Phân trang -->
-                    <nav v-if="pagination.totalPages > 1" aria-label="Phân trang sách" class="mt-4 d-flex justify-content-center">
-                        <ul class="pagination pagination-sm mb-0">
-                            <li class="page-item" :class="{ disabled: pagination.page <= 1 }">
-                                <button
-                                    type="button"
-                                    class="page-link"
-                                    @click="goToPage(pagination.page - 1)"
-                                >
-                                    Trước
-                                </button>
-                            </li>
-                            <li
-                                v-for="pageNum in pagination.totalPages"
-                                :key="pageNum"
-                                class="page-item"
-                                :class="{ active: pageNum === pagination.page }"
-                            >
-                                <button
-                                    type="button"
-                                    class="page-link"
-                                    :style="pageNum === pagination.page ? 'background-color: var(--lib-primary); border-color: var(--lib-primary); color: #fff' : 'color: var(--lib-primary)'"
-                                    @click="goToPage(pageNum)"
-                                >
-                                    {{ pageNum }}
-                                </button>
-                            </li>
-                            <li class="page-item" :class="{ disabled: pagination.page >= pagination.totalPages }">
-                                <button
-                                    type="button"
-                                    class="page-link"
-                                    @click="goToPage(pagination.page + 1)"
-                                >
-                                    Sau
-                                </button>
-                            </li>
-                        </ul>
-                    </nav>
-                </template>
-            </section>
-        </div>
-
-        <!-- Thông báo nhanh khi thêm giỏ mượn -->
         <div
             v-if="toastMessage"
             class="position-fixed bottom-0 end-0 m-3 p-3 rounded shadow-sm border"

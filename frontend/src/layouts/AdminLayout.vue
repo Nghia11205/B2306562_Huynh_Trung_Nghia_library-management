@@ -245,7 +245,11 @@ onMounted(loadStaffNotifications);
             </header>
 
             <main class="flex-grow-1 p-3 p-md-4">
-                <RouterView />
+                <RouterView v-slot="{ Component }">
+                    <Transition name="page-fade" mode="out-in">
+                        <component :is="Component" />
+                    </Transition>
+                </RouterView>
             </main>
         </div>
     </div>

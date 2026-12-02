@@ -13,6 +13,12 @@ const routes = [
                 path: "",
                 name: "home",
                 component: HomeView,
+                meta: { title: "Trang chủ — Thư viện Sách Trực tuyến" },
+            },
+            {
+                path: "books",
+                name: "catalog",
+                component: () => import("@/views/reader/CatalogView.vue"),
                 meta: { title: "Tra cứu sách — Thư viện Trực tuyến" },
             },
             {
@@ -115,8 +121,15 @@ const routes = [
 const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior() {
-        return { top: 0 };
+    scrollBehavior(to, from, savedPosition) {
+        if (savedPosition) {
+            return savedPosition;
+        }
+        // Không cuộn nhảy trang khi chỉ thay đổi query bộ lọc/checkbox trên cùng một trang
+        if (to.path === from.path) {
+            return false;
+        }
+        return { top: 0, behavior: "smooth" };
     },
 });
 

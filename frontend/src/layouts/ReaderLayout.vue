@@ -44,7 +44,7 @@ watch(
 function handleQuickSearch() {
     const keyword = quickSearch.value.trim();
     router.push({
-        path: "/",
+        path: "/books",
         query: keyword ? { search: keyword } : {},
     });
 }
@@ -105,7 +105,20 @@ function handleLogout() {
 
                         <!-- Điều hướng & Tài khoản -->
                         <div class="d-flex align-items-center flex-wrap gap-2 ms-lg-auto">
-                            <RouterLink to="/" class="btn btn-sm btn-link text-decoration-none fw-medium" style="color: var(--lib-text)">
+                            <RouterLink
+                                to="/"
+                                class="btn btn-sm text-decoration-none fw-medium"
+                                :class="route.name === 'home' ? 'btn-lib-outline' : 'btn-link'"
+                                style="color: var(--lib-primary)"
+                            >
+                                Trang chủ
+                            </RouterLink>
+                            <RouterLink
+                                to="/books"
+                                class="btn btn-sm text-decoration-none fw-medium"
+                                :class="route.name === 'catalog' ? 'btn-lib-outline' : 'btn-link'"
+                                style="color: var(--lib-primary)"
+                            >
                                 Tra cứu sách
                             </RouterLink>
 
@@ -196,27 +209,31 @@ function handleLogout() {
             </nav>
         </header>
 
-        <!-- Nội dung từng trang -->
+        <!-- Nội dung từng trang với hiệu ứng chuyển trang nhẹ nhàng -->
         <main class="flex-grow-1 py-4">
-            <RouterView />
+            <RouterView v-slot="{ Component }">
+                <Transition name="page-fade" mode="out-in">
+                    <component :is="Component" />
+                </Transition>
+            </RouterView>
         </main>
 
         <!-- Chân trang ấm áp với nội quy thư viện -->
-        <footer class="border-top py-4 mt-auto" style="background-color: var(--lib-surface-warm); border-color: var(--lib-border) !important">
+        <footer class="border-top py-5 mt-auto" style="background-color: var(--lib-surface-warm); border-color: var(--lib-border) !important">
             <div class="container">
-                <div class="row g-4 small text-secondary">
+                <div class="row g-4 small text-secondary lh-lg">
                     <div class="col-md-5">
-                        <div class="fw-bold mb-2" style="color: var(--lib-primary)">
-                            <i class="bi bi-journal-bookmark-fill me-1"></i>Thư viện Sách Trực tuyến (CT449)
+                        <div class="fw-bold fs-6 mb-2" style="color: var(--lib-primary)">
+                            <i class="bi bi-journal-bookmark-fill me-2"></i>Thư viện Sách Trực tuyến
                         </div>
-                        <p class="mb-1">
+                        <p class="mb-2">
                             Hệ thống tra cứu học liệu, đăng ký mượn sách trực tuyến và theo dõi lịch sử mượn trả minh bạch.
                         </p>
                         <div>Khu II, Đường 3/2, P. Xuân Khánh, Q. Ninh Kiều, TP. Cần Thơ</div>
                     </div>
                     <div class="col-md-4">
-                        <div class="fw-semibold text-dark mb-2">Quy định mượn – trả</div>
-                        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                        <div class="fw-semibold text-dark fs-6 mb-2">Quy định mượn – trả</div>
+                        <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
                             <li>Tối đa 3 quyển đang lưu thông cùng lúc.</li>
                             <li>Thời hạn mượn chuẩn: 14 ngày từ khi nhận sách.</li>
                             <li>Gia hạn tối đa 1 lần (+7 ngày) trước hạn trả.</li>
@@ -224,9 +241,10 @@ function handleLogout() {
                         </ul>
                     </div>
                     <div class="col-md-3">
-                        <div class="fw-semibold text-dark mb-2">Liên kết nhanh</div>
-                        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-                            <li><RouterLink to="/">Danh mục sách thư viện</RouterLink></li>
+                        <div class="fw-semibold text-dark fs-6 mb-2">Liên kết nhanh</div>
+                        <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                            <li><RouterLink to="/">Trang chủ thư viện</RouterLink></li>
+                            <li><RouterLink to="/books">Tra cứu danh mục sách</RouterLink></li>
                             <li v-if="!authStore.isAuthenticated">
                                 <RouterLink to="/login">Đăng nhập Độc giả</RouterLink>
                             </li>

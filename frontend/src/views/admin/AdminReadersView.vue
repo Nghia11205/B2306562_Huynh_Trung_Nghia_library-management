@@ -13,7 +13,8 @@ const counts = ref({
 });
 const activeTab = ref("TatCa");
 const search = ref("");
-const loading = ref(true);
+const initialLoading = ref(true);
+const refetching = ref(false);
 const errorMessage = ref("");
 const actionMessage = ref("");
 
@@ -34,7 +35,11 @@ const tabs = computed(() => [
 ]);
 
 async function fetchReaders() {
-    loading.value = true;
+    if (initialLoading.value) {
+        initialLoading.value = true;
+    } else {
+        refetching.value = true;
+    }
     errorMessage.value = "";
     try {
         const params = {};
@@ -47,7 +52,8 @@ async function fetchReaders() {
     } catch (error) {
         errorMessage.value = getErrorMessage(error, "Không thể tải danh sách độc giả");
     } finally {
-        loading.value = false;
+        initialLoading.value = false;
+        refetching.value = false;
     }
 }
 
@@ -166,7 +172,7 @@ onMounted(fetchReaders);
         </div>
 
         <div class="lib-card overflow-hidden">
-            <div v-if="loading" class="p-5 text-center text-secondary small">
+            <div v-if="initialLoading" class="p-5 text-center text-secondary small">
                 <div class="spinner-border spinner-border-sm me-2"></div>Đang tải danh sách độc giả...
             </div>
 
@@ -174,11 +180,17 @@ onMounted(fetchReaders);
                 {{ errorMessage }}
             </div>
 
-            <div v-else-if="!readers.length" class="p-5 text-center text-secondary small">
-                Không có hồ sơ độc giả nào phù hợp.
-            </div>
+            <div
+                v-else
+                class="book-grid-wrap"
+                :class="{ 'is-refetching': refetching }"
+                style="min-height: 240px"
+            >
+                <div v-if="!readers.length" class="p-5 text-center text-secondary small">
+                    Không có hồ sơ độc giả nào phù hợp.
+                </div>
 
-            <div v-else class="table-responsive">
+                <div v-else class="table-responsive">
                 <table class="table lib-table">
                     <thead>
                         <tr>
@@ -248,6 +260,7 @@ onMounted(fetchReaders);
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 

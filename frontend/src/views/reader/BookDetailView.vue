@@ -140,7 +140,7 @@ onMounted(loadData);
             <div class="text-danger mb-3">
                 <i class="bi bi-exclamation-circle me-1"></i>{{ errorMessage }}
             </div>
-            <RouterLink to="/" class="btn btn-sm btn-lib-outline">
+            <RouterLink to="/books" class="btn btn-sm btn-lib-outline">
                 <i class="bi bi-arrow-left me-1"></i>Quay lại danh mục sách
             </RouterLink>
         </div>
@@ -153,7 +153,7 @@ onMounted(loadData);
                         <RouterLink to="/">Trang chủ</RouterLink>
                     </li>
                     <li class="breadcrumb-item">
-                        <RouterLink :to="{ path: '/', query: { maTheLoai: book.MaTheLoai } }">
+                        <RouterLink :to="{ path: '/books', query: { maTheLoai: book.MaTheLoai } }">
                             {{ book.TenTheLoai || "Sách" }}
                         </RouterLink>
                     </li>
@@ -275,7 +275,7 @@ onMounted(loadData);
                                 </RouterLink>
                             </template>
 
-                            <RouterLink to="/" class="btn btn-lib-outline">
+                            <RouterLink to="/books" class="btn btn-lib-outline">
                                 <i class="bi bi-arrow-left me-1"></i>Danh mục sách
                             </RouterLink>
                         </div>

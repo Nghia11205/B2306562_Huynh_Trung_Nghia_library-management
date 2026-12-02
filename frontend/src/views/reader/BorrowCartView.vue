@@ -76,7 +76,7 @@ onMounted(loadQuota);
                     Kiểm tra các đầu sách đã chọn và gửi yêu cầu mượn tới thủ thư.
                 </p>
             </div>
-            <RouterLink to="/" class="btn btn-sm btn-lib-outline">
+            <RouterLink to="/books" class="btn btn-sm btn-lib-outline">
                 <i class="bi bi-plus-circle me-1"></i>Chọn thêm sách
             </RouterLink>
         </div>
@@ -94,7 +94,7 @@ onMounted(loadQuota);
                 <RouterLink to="/profile" class="btn btn-sm btn-lib-primary">
                     Theo dõi trạng thái phiếu
                 </RouterLink>
-                <RouterLink to="/" class="btn btn-sm btn-lib-outline">
+                <RouterLink to="/books" class="btn btn-sm btn-lib-outline">
                     Tiếp tục tra cứu sách
                 </RouterLink>
             </div>
@@ -106,7 +106,7 @@ onMounted(loadQuota);
             <p class="text-secondary small mb-3">
                 Hãy chọn những đầu sách cần mượn từ danh mục thư viện (tối đa 3 quyển cùng lúc).
             </p>
-            <RouterLink to="/" class="btn btn-sm btn-lib-primary">
+            <RouterLink to="/books" class="btn btn-sm btn-lib-primary">
                 <i class="bi bi-search me-1"></i>Tra cứu danh mục sách
             </RouterLink>
         </div>
