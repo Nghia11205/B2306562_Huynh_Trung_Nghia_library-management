@@ -14,7 +14,8 @@ import DashboardView from "@/views/admin/DashboardView.vue";
 import AdminBorrowsView from "@/views/admin/AdminBorrowsView.vue";
 import AdminBooksView from "@/views/admin/AdminBooksView.vue";
 import AdminCatalogView from "@/views/admin/AdminCatalogView.vue";
-import PlaceholderView from "@/views/PlaceholderView.vue";
+import AdminReadersView from "@/views/admin/AdminReadersView.vue";
+import AdminStaffsView from "@/views/admin/AdminStaffsView.vue";
 
 const routes = [
     // Cổng Độc giả sử dụng khung ReaderLayout
@@ -106,13 +107,13 @@ const routes = [
             {
                 path: "readers",
                 name: "admin-readers",
-                component: PlaceholderView,
+                component: AdminReadersView,
                 meta: { title: "Quản lý Độc giả", requiresAuth: true, roles: ["ADMIN"] },
             },
             {
                 path: "staffs",
                 name: "admin-staffs",
-                component: PlaceholderView,
+                component: AdminStaffsView,
                 meta: { title: "Quản lý Nhân viên", requiresAuth: true, roles: ["ADMIN"] },
             },
         ],
