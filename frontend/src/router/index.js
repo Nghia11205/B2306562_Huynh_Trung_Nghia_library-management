@@ -11,6 +11,7 @@ import LoginView from "@/views/reader/LoginView.vue";
 import RegisterView from "@/views/reader/RegisterView.vue";
 import AdminLoginView from "@/views/admin/AdminLoginView.vue";
 import DashboardView from "@/views/admin/DashboardView.vue";
+import AdminBorrowsView from "@/views/admin/AdminBorrowsView.vue";
 import PlaceholderView from "@/views/PlaceholderView.vue";
 
 const routes = [
@@ -85,7 +86,7 @@ const routes = [
             {
                 path: "borrows",
                 name: "admin-borrows",
-                component: PlaceholderView,
+                component: AdminBorrowsView,
                 meta: { title: "Quản lý Mượn – Trả sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
             },
             {
