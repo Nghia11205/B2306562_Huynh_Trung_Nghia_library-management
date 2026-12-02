@@ -3,6 +3,9 @@ import { useAuthStore } from "@/stores/auth.store";
 import ReaderLayout from "@/layouts/ReaderLayout.vue";
 import HomeView from "@/views/reader/HomeView.vue";
 import BookDetailView from "@/views/reader/BookDetailView.vue";
+import BorrowCartView from "@/views/reader/BorrowCartView.vue";
+import ProfileView from "@/views/reader/ProfileView.vue";
+import NotificationsView from "@/views/reader/NotificationsView.vue";
 import LoginView from "@/views/reader/LoginView.vue";
 import RegisterView from "@/views/reader/RegisterView.vue";
 import AdminLoginView from "@/views/admin/AdminLoginView.vue";
@@ -41,19 +44,19 @@ const routes = [
             {
                 path: "cart",
                 name: "borrow-cart",
-                component: PlaceholderView,
+                component: BorrowCartView,
                 meta: { title: "Giỏ mượn sách", requiresAuth: true, roles: ["USER"] },
             },
             {
                 path: "profile",
                 name: "reader-profile",
-                component: PlaceholderView,
+                component: ProfileView,
                 meta: { title: "Hồ sơ & Lịch sử mượn trả", requiresAuth: true, roles: ["USER"] },
             },
             {
                 path: "notifications",
                 name: "notifications",
-                component: PlaceholderView,
+                component: NotificationsView,
                 meta: { title: "Thông báo của tôi", requiresAuth: true, roles: ["USER"] },
             },
         ],
