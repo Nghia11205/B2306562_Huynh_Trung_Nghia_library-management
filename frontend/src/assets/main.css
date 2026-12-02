@@ -1,0 +1,202 @@
+:root {
+    --lib-bg: #f9fafb;
+    --lib-surface: #ffffff;
+    --lib-surface-warm: #faf8f5;
+    --lib-border: #e5e7eb;
+    --lib-border-strong: #d1d5db;
+    --lib-primary: #1f4e5f;
+    --lib-primary-hover: #173c49;
+    --lib-primary-soft: #ebf3f5;
+    --lib-accent: #c87d28;
+    --lib-accent-hover: #ad6a1e;
+    --lib-accent-soft: #fdf4e7;
+    --lib-text: #1f2937;
+    --lib-text-muted: #4b5563;
+    --lib-text-light: #6b7280;
+    --lib-radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--lib-bg);
+    color: var(--lib-text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--lib-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--lib-primary-hover);
+}
+
+/* Thẻ nội dung nền trắng, viền mảnh, đổ bóng rất nhẹ */
+.lib-card {
+    background-color: var(--lib-surface);
+    border: 1px solid var(--lib-border);
+    border-radius: var(--lib-radius);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.lib-card-warm {
+    background-color: var(--lib-surface-warm);
+    border: 1px solid var(--lib-border);
+    border-radius: var(--lib-radius);
+}
+
+/* Nút bấm chuẩn phong cách thư viện */
+.btn-lib-primary {
+    background-color: var(--lib-primary);
+    border-color: var(--lib-primary);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-lib-primary:hover,
+.btn-lib-primary:focus {
+    background-color: var(--lib-primary-hover);
+    border-color: var(--lib-primary-hover);
+    color: #ffffff;
+}
+
+.btn-lib-accent {
+    background-color: var(--lib-accent);
+    border-color: var(--lib-accent);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-lib-accent:hover,
+.btn-lib-accent:focus {
+    background-color: var(--lib-accent-hover);
+    border-color: var(--lib-accent-hover);
+    color: #ffffff;
+}
+
+.btn-lib-outline {
+    background-color: #ffffff;
+    border: 1px solid var(--lib-border-strong);
+    color: var(--lib-text);
+    font-weight: 500;
+}
+
+.btn-lib-outline:hover,
+.btn-lib-outline:focus {
+    background-color: var(--lib-primary-soft);
+    border-color: var(--lib-primary);
+    color: var(--lib-primary);
+}
+
+/* Khung ảnh bìa sách đồng đều tỷ lệ 3:4 */
+.book-cover-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: var(--lib-surface-warm);
+    border-bottom: 1px solid var(--lib-border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.book-cover-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.book-cover-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1rem;
+    text-align: center;
+    color: var(--lib-primary);
+    background-color: var(--lib-primary-soft);
+    width: 100%;
+    height: 100%;
+}
+
+/* Bảng dữ liệu thoáng rõ cho cổng quản trị & lịch sử mượn */
+.lib-table {
+    margin-bottom: 0;
+}
+
+.lib-table thead th {
+    background-color: var(--lib-surface-warm);
+    color: var(--lib-text);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--lib-border);
+    padding: 0.8rem 0.9rem;
+    white-space: nowrap;
+}
+
+.lib-table tbody td {
+    padding: 0.8rem 0.9rem;
+    vertical-align: middle;
+    border-color: var(--lib-border);
+    color: var(--lib-text);
+    font-size: 0.92rem;
+}
+
+/* Nhãn trạng thái dịu mắt cho phiếu mượn & tài khoản */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-ChoDuyet {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-ChoNhan {
+    background-color: #e0f2fe;
+    color: #075985;
+}
+
+.status-DangMuon {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+
+.status-DaTra,
+.status-HoatDong {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-TuChoi,
+.status-MatSach,
+.status-BiKhoa {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.status-DaHuy {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.status-DanhSachDen {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
