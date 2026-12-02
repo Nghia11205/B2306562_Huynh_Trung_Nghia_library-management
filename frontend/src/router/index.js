@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import ReaderLayout from "@/layouts/ReaderLayout.vue";
+import HomeView from "@/views/reader/HomeView.vue";
 import LoginView from "@/views/reader/LoginView.vue";
 import RegisterView from "@/views/reader/RegisterView.vue";
 import AdminLoginView from "@/views/admin/AdminLoginView.vue";
@@ -15,7 +16,7 @@ const routes = [
             {
                 path: "",
                 name: "home",
-                component: PlaceholderView,
+                component: HomeView,
                 meta: { title: "Tra cứu sách — Thư viện Trực tuyến" },
             },
             {
