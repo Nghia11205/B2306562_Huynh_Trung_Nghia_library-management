@@ -1,57 +1,67 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
+import ReaderLayout from "@/layouts/ReaderLayout.vue";
+import LoginView from "@/views/reader/LoginView.vue";
+import RegisterView from "@/views/reader/RegisterView.vue";
+import AdminLoginView from "@/views/admin/AdminLoginView.vue";
 import PlaceholderView from "@/views/PlaceholderView.vue";
 
 const routes = [
-    // Cổng Độc giả
+    // Cổng Độc giả sử dụng khung ReaderLayout
     {
         path: "/",
-        name: "home",
-        component: PlaceholderView,
-        meta: { title: "Tra cứu sách — Thư viện Trực tuyến" },
-    },
-    {
-        path: "/books/:id",
-        name: "book-detail",
-        component: PlaceholderView,
-        meta: { title: "Chi tiết sách — Thư viện Trực tuyến" },
-    },
-    {
-        path: "/login",
-        name: "login",
-        component: PlaceholderView,
-        meta: { title: "Đăng nhập Độc giả", guestOnly: true },
-    },
-    {
-        path: "/register",
-        name: "register",
-        component: PlaceholderView,
-        meta: { title: "Đăng ký thẻ thư viện", guestOnly: true },
-    },
-    {
-        path: "/cart",
-        name: "borrow-cart",
-        component: PlaceholderView,
-        meta: { title: "Giỏ mượn sách", requiresAuth: true, roles: ["USER"] },
-    },
-    {
-        path: "/profile",
-        name: "reader-profile",
-        component: PlaceholderView,
-        meta: { title: "Hồ sơ & Lịch sử mượn trả", requiresAuth: true, roles: ["USER"] },
-    },
-    {
-        path: "/notifications",
-        name: "notifications",
-        component: PlaceholderView,
-        meta: { title: "Thông báo của tôi", requiresAuth: true, roles: ["USER"] },
+        component: ReaderLayout,
+        children: [
+            {
+                path: "",
+                name: "home",
+                component: PlaceholderView,
+                meta: { title: "Tra cứu sách — Thư viện Trực tuyến" },
+            },
+            {
+                path: "books/:id",
+                name: "book-detail",
+                component: PlaceholderView,
+                meta: { title: "Chi tiết sách — Thư viện Trực tuyến" },
+            },
+            {
+                path: "login",
+                name: "login",
+                component: LoginView,
+                meta: { title: "Đăng nhập Độc giả", guestOnly: true },
+            },
+            {
+                path: "register",
+                name: "register",
+                component: RegisterView,
+                meta: { title: "Đăng ký thẻ thư viện", guestOnly: true },
+            },
+            {
+                path: "cart",
+                name: "borrow-cart",
+                component: PlaceholderView,
+                meta: { title: "Giỏ mượn sách", requiresAuth: true, roles: ["USER"] },
+            },
+            {
+                path: "profile",
+                name: "reader-profile",
+                component: PlaceholderView,
+                meta: { title: "Hồ sơ & Lịch sử mượn trả", requiresAuth: true, roles: ["USER"] },
+            },
+            {
+                path: "notifications",
+                name: "notifications",
+                component: PlaceholderView,
+                meta: { title: "Thông báo của tôi", requiresAuth: true, roles: ["USER"] },
+            },
+        ],
     },
 
     // Cổng Quản trị (Thủ thư & Quản trị viên)
     {
         path: "/admin/login",
         name: "admin-login",
-        component: PlaceholderView,
+        component: AdminLoginView,
         meta: { title: "Đăng nhập Cổng Quản trị", guestOnly: true },
     },
     {
