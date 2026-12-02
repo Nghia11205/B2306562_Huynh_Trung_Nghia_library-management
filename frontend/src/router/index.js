@@ -1,0 +1,144 @@
+import { createRouter, createWebHistory } from "vue-router";
+import { useAuthStore } from "@/stores/auth.store";
+import PlaceholderView from "@/views/PlaceholderView.vue";
+
+const routes = [
+    // Cổng Độc giả
+    {
+        path: "/",
+        name: "home",
+        component: PlaceholderView,
+        meta: { title: "Tra cứu sách — Thư viện Trực tuyến" },
+    },
+    {
+        path: "/books/:id",
+        name: "book-detail",
+        component: PlaceholderView,
+        meta: { title: "Chi tiết sách — Thư viện Trực tuyến" },
+    },
+    {
+        path: "/login",
+        name: "login",
+        component: PlaceholderView,
+        meta: { title: "Đăng nhập Độc giả", guestOnly: true },
+    },
+    {
+        path: "/register",
+        name: "register",
+        component: PlaceholderView,
+        meta: { title: "Đăng ký thẻ thư viện", guestOnly: true },
+    },
+    {
+        path: "/cart",
+        name: "borrow-cart",
+        component: PlaceholderView,
+        meta: { title: "Giỏ mượn sách", requiresAuth: true, roles: ["USER"] },
+    },
+    {
+        path: "/profile",
+        name: "reader-profile",
+        component: PlaceholderView,
+        meta: { title: "Hồ sơ & Lịch sử mượn trả", requiresAuth: true, roles: ["USER"] },
+    },
+    {
+        path: "/notifications",
+        name: "notifications",
+        component: PlaceholderView,
+        meta: { title: "Thông báo của tôi", requiresAuth: true, roles: ["USER"] },
+    },
+
+    // Cổng Quản trị (Thủ thư & Quản trị viên)
+    {
+        path: "/admin/login",
+        name: "admin-login",
+        component: PlaceholderView,
+        meta: { title: "Đăng nhập Cổng Quản trị", guestOnly: true },
+    },
+    {
+        path: "/admin",
+        name: "admin-dashboard",
+        component: PlaceholderView,
+        meta: { title: "Tổng quan Thư viện", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+    },
+    {
+        path: "/admin/borrows",
+        name: "admin-borrows",
+        component: PlaceholderView,
+        meta: { title: "Quản lý Mượn – Trả sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+    },
+    {
+        path: "/admin/books",
+        name: "admin-books",
+        component: PlaceholderView,
+        meta: { title: "Quản lý Kho sách", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+    },
+    {
+        path: "/admin/catalog",
+        name: "admin-catalog",
+        component: PlaceholderView,
+        meta: { title: "Quản lý NXB & Thể loại", requiresAuth: true, roles: ["STAFF", "ADMIN"] },
+    },
+    {
+        path: "/admin/readers",
+        name: "admin-readers",
+        component: PlaceholderView,
+        meta: { title: "Quản lý Độc giả", requiresAuth: true, roles: ["ADMIN"] },
+    },
+    {
+        path: "/admin/staffs",
+        name: "admin-staffs",
+        component: PlaceholderView,
+        meta: { title: "Quản lý Nhân viên", requiresAuth: true, roles: ["ADMIN"] },
+    },
+
+    // Điều hướng mặc định nếu không khớp route
+    {
+        path: "/:pathMatch(.*)*",
+        redirect: "/",
+    },
+];
+
+const router = createRouter({
+    history: createWebHistory(),
+    routes,
+    scrollBehavior() {
+        return { top: 0 };
+    },
+});
+
+// Navigation Guard đồng bộ phiên đăng nhập và kiểm tra phân quyền trước khi vào route
+router.beforeEach(async (to) => {
+    const authStore = useAuthStore();
+
+    if (!authStore.initialized && authStore.token) {
+        try {
+            await authStore.fetchMe();
+        } catch {
+            // Token không còn hiệu lực đã được xóa trong fetchMe
+        }
+    }
+
+    if (to.meta.title) {
+        document.title = to.meta.title;
+    }
+
+    // Chặn người đã đăng nhập quay lại trang đăng nhập/đăng ký
+    if (to.meta.guestOnly && authStore.isAuthenticated) {
+        return authStore.isStaff ? "/admin" : "/";
+    }
+
+    // Chưa đăng nhập mà truy cập route cần quyền -> chuyển về đúng cổng đăng nhập
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+        const loginRoute = to.path.startsWith("/admin") ? "/admin/login" : "/login";
+        return { path: loginRoute, query: { redirect: to.fullPath } };
+    }
+
+    // Kiểm tra vai trò được phép (USER / STAFF / ADMIN)
+    if (to.meta.roles && !to.meta.roles.includes(authStore.role)) {
+        return authStore.isStaff ? "/admin" : "/";
+    }
+
+    return true;
+});
+
+export default router;
