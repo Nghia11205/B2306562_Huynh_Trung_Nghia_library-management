@@ -4,6 +4,8 @@ import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCartStore } from "@/stores/cart.store";
 import { adminService } from "@/services/admin.service";
+import { formatDateTime } from "@/utils/format";
+import { resolveNotificationLink } from "@/utils/notification";
 
 const route = useRoute();
 const router = useRouter();
@@ -11,6 +13,7 @@ const authStore = useAuthStore();
 const cartStore = useCartStore();
 
 const quickSearch = ref(String(route.query.search || ""));
+const notifications = ref([]);
 const unreadCount = ref(0);
 
 watch(
@@ -23,14 +26,40 @@ watch(
 async function loadUnreadNotifications() {
     if (!authStore.isReader) {
         unreadCount.value = 0;
+        notifications.value = [];
         return;
     }
     try {
-        const data = await adminService.getNotifications({ unreadOnly: "true", limit: 1 });
+        const data = await adminService.getNotifications({ limit: 8 });
+        notifications.value = data.notifications || [];
         unreadCount.value = data.unreadCount || 0;
     } catch {
         unreadCount.value = 0;
+        notifications.value = [];
     }
+}
+
+async function handleMarkAllRead() {
+    try {
+        await adminService.markAllNotificationsRead();
+        unreadCount.value = 0;
+        notifications.value = notifications.value.map((n) => ({ ...n, DaDoc: true }));
+    } catch {
+        // Bỏ qua lỗi phụ
+    }
+}
+
+async function handleNotificationClick(item) {
+    if (!item.DaDoc) {
+        item.DaDoc = true;
+        unreadCount.value = Math.max(0, unreadCount.value - 1);
+        try {
+            await adminService.markNotificationRead(item._id);
+        } catch {
+            // Không chặn điều hướng nếu đánh dấu đã đọc lỗi tạm thời
+        }
+    }
+    router.push(resolveNotificationLink(item, authStore.role));
 }
 
 watch(
@@ -52,6 +81,7 @@ function handleQuickSearch() {
 function handleLogout() {
     authStore.logout();
     unreadCount.value = 0;
+    notifications.value = [];
     if (route.meta.requiresAuth) {
         router.push("/");
     }
@@ -145,19 +175,74 @@ function handleLogout() {
                                     </span>
                                 </RouterLink>
 
-                                <RouterLink
-                                    to="/notifications"
-                                    class="btn btn-sm btn-lib-outline position-relative"
-                                    title="Thông báo"
-                                >
-                                    <i class="bi bi-bell"></i>
-                                    <span
-                                        v-if="unreadCount > 0"
-                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                <div class="dropdown">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-lib-outline position-relative"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        title="Thông báo"
                                     >
-                                        {{ unreadCount > 9 ? "9+" : unreadCount }}
-                                    </span>
-                                </RouterLink>
+                                        <i class="bi bi-bell"></i>
+                                        <span
+                                            v-if="unreadCount > 0"
+                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                        >
+                                            {{ unreadCount > 9 ? "9+" : unreadCount }}
+                                        </span>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-end shadow-sm p-0" style="width: 340px">
+                                        <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between small">
+                                            <span class="fw-semibold">Thông báo của tôi</span>
+                                            <button
+                                                v-if="unreadCount > 0"
+                                                type="button"
+                                                class="btn btn-sm btn-link p-0 text-decoration-none"
+                                                @click.stop="handleMarkAllRead"
+                                            >
+                                                Đọc tất cả
+                                            </button>
+                                        </div>
+                                        <div style="max-height: 300px; overflow-y: auto">
+                                            <div v-if="!notifications.length" class="p-3 text-center small text-secondary">
+                                                Chưa có thông báo nào.
+                                            </div>
+                                            <button
+                                                v-for="item in notifications"
+                                                :key="item._id"
+                                                type="button"
+                                                class="dropdown-item text-wrap px-3 py-2 border-bottom small text-start"
+                                                :style="!item.DaDoc ? 'background-color: var(--lib-surface-warm)' : ''"
+                                                @click="handleNotificationClick(item)"
+                                            >
+                                                <div class="d-flex align-items-start gap-2">
+                                                    <span
+                                                        class="mt-1 rounded-circle flex-shrink-0"
+                                                        :style="{
+                                                            width: '8px',
+                                                            height: '8px',
+                                                            backgroundColor: item.DaDoc ? '#d1d5db' : 'var(--lib-accent)',
+                                                        }"
+                                                    ></span>
+                                                    <div class="flex-grow-1">
+                                                        <div class="fw-semibold">{{ item.TieuDe }}</div>
+                                                        <div class="text-secondary">{{ item.NoiDung }}</div>
+                                                        <div class="text-secondary mt-1" style="font-size: 0.72rem">
+                                                            {{ formatDateTime(item.ThoiGian) }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        </div>
+                                        <RouterLink
+                                            to="/notifications"
+                                            class="dropdown-item text-center small fw-semibold py-2"
+                                            style="color: var(--lib-primary)"
+                                        >
+                                            Xem tất cả thông báo
+                                        </RouterLink>
+                                    </div>
+                                </div>
 
                                 <div class="dropdown">
                                     <button

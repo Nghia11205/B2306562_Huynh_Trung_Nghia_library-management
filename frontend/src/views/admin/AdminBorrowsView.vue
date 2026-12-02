@@ -1,8 +1,13 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { borrowService } from "@/services/borrow.service";
 import { getErrorMessage } from "@/services/api";
 import { formatCurrency, formatDate, getStatusLabel } from "@/utils/format";
+
+const route = useRoute();
+const router = useRouter();
+const VALID_TABS = ["TatCa", "QuaHan", "ChoDuyet", "ChoNhan", "DangMuon", "DaTra", "MatSach", "TuChoi", "DaHuy"];
 
 const borrows = ref([]);
 const statusCounts = ref({
@@ -16,7 +21,7 @@ const statusCounts = ref({
 });
 const pagination = ref({ page: 1, limit: 12, total: 0, totalPages: 1 });
 
-const activeTab = ref("TatCa"); // TatCa | QuaHan | ChoDuyet | ChoNhan | DangMuon | DaTra | MatSach | TuChoi | DaHuy
+const activeTab = ref(VALID_TABS.includes(String(route.query.tab || "")) ? String(route.query.tab) : "TatCa"); // TatCa | QuaHan | ChoDuyet | ChoNhan | DangMuon | DaTra | MatSach | TuChoi | DaHuy
 const search = ref("");
 const page = ref(1);
 const initialLoading = ref(true);
@@ -86,8 +91,21 @@ async function fetchBorrows() {
 function selectTab(tabKey) {
     activeTab.value = tabKey;
     page.value = 1;
+    router.replace({ path: "/admin/borrows", query: tabKey === "TatCa" ? {} : { tab: tabKey } });
     fetchBorrows();
 }
+
+watch(
+    () => route.query.tab,
+    (val) => {
+        const next = VALID_TABS.includes(String(val || "")) ? String(val) : "TatCa";
+        if (next !== activeTab.value) {
+            activeTab.value = next;
+            page.value = 1;
+            fetchBorrows();
+        }
+    }
+);
 
 function handleSearch() {
     page.value = 1;

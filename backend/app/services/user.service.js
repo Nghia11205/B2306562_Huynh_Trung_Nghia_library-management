@@ -124,6 +124,7 @@ class UserService {
             LoaiNguoiNhan: "DOCGIA",
             TieuDe: tieuDe,
             NoiDung: noiDung,
+            LienKet: "/profile",
         });
 
         return {

@@ -104,11 +104,11 @@ a:hover {
     color: var(--lib-primary);
 }
 
-/* Khung ảnh bìa sách đồng đều tỷ lệ 3:4 */
+/* Khung ảnh bìa sách đồng đều tỷ lệ 5:7 */
 .book-cover-box {
     position: relative;
     width: 100%;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 5 / 7;
     background-color: var(--lib-surface-warm);
     border-bottom: 1px solid var(--lib-border);
     overflow: hidden;
@@ -120,6 +120,7 @@ a:hover {
 .book-cover-box img {
     width: 100%;
     height: 100%;
+    padding: 0;
     object-fit: cover;
 }
 
@@ -270,6 +271,16 @@ a:hover {
 .book-grid-wrap.is-refetching {
     opacity: 0.55;
     pointer-events: none;
+}
+
+.notification-item-clickable {
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.notification-item-clickable:hover {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
 }
 
 .btn {

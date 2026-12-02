@@ -1,13 +1,16 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { computed, onMounted, reactive, ref, watch } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import { authService } from "@/services/auth.service";
 import { borrowService } from "@/services/borrow.service";
 import { getErrorMessage } from "@/services/api";
 import { formatCurrency, formatDate, getStatusLabel } from "@/utils/format";
 
+const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore();
+const VALID_TABS = ["TatCa", "ChoDuyet", "ChoNhan", "DangMuon", "LichSu"];
 
 const borrows = ref([]);
 const counts = ref({
@@ -20,7 +23,20 @@ const counts = ref({
     DaHuy: 0,
     MatSach: 0,
 });
-const activeTab = ref("TatCa");
+const activeTab = ref(VALID_TABS.includes(String(route.query.tab || "")) ? String(route.query.tab) : "TatCa");
+
+function selectTab(tabKey) {
+    activeTab.value = tabKey;
+    router.replace({ path: "/profile", query: tabKey === "TatCa" ? {} : { tab: tabKey } });
+}
+
+watch(
+    () => route.query.tab,
+    (val) => {
+        const next = String(val || "");
+        activeTab.value = VALID_TABS.includes(next) ? next : "TatCa";
+    }
+);
 const loadingBorrows = ref(true);
 const borrowError = ref("");
 const actionMessage = ref("");
@@ -355,7 +371,7 @@ onMounted(loadData);
                             type="button"
                             class="btn btn-sm"
                             :class="activeTab === 'TatCa' ? 'btn-lib-primary' : 'btn-lib-outline'"
-                            @click="activeTab = 'TatCa'"
+                            @click="selectTab('TatCa')"
                         >
                             Tất cả ({{ counts.TatCa }})
                         </button>
@@ -363,7 +379,7 @@ onMounted(loadData);
                             type="button"
                             class="btn btn-sm"
                             :class="activeTab === 'ChoDuyet' ? 'btn-lib-primary' : 'btn-lib-outline'"
-                            @click="activeTab = 'ChoDuyet'"
+                            @click="selectTab('ChoDuyet')"
                         >
                             Chờ duyệt ({{ counts.ChoDuyet }})
                         </button>
@@ -371,7 +387,7 @@ onMounted(loadData);
                             type="button"
                             class="btn btn-sm"
                             :class="activeTab === 'ChoNhan' ? 'btn-lib-primary' : 'btn-lib-outline'"
-                            @click="activeTab = 'ChoNhan'"
+                            @click="selectTab('ChoNhan')"
                         >
                             Chờ nhận ({{ counts.ChoNhan }})
                         </button>
@@ -379,7 +395,7 @@ onMounted(loadData);
                             type="button"
                             class="btn btn-sm"
                             :class="activeTab === 'DangMuon' ? 'btn-lib-primary' : 'btn-lib-outline'"
-                            @click="activeTab = 'DangMuon'"
+                            @click="selectTab('DangMuon')"
                         >
                             Đang mượn ({{ counts.DangMuon }})
                         </button>
@@ -387,7 +403,7 @@ onMounted(loadData);
                             type="button"
                             class="btn btn-sm"
                             :class="activeTab === 'LichSu' ? 'btn-lib-primary' : 'btn-lib-outline'"
-                            @click="activeTab = 'LichSu'"
+                            @click="selectTab('LichSu')"
                         >
                             Lịch sử ({{ historyCount }})
                         </button>

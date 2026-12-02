@@ -4,6 +4,7 @@ import { bookService } from "@/services/book.service";
 import { catalogService } from "@/services/catalog.service";
 import { getErrorMessage } from "@/services/api";
 import { formatCurrency, resolveImageUrl } from "@/utils/format";
+import { normalizeBookCoverFile } from "@/utils/image";
 
 const books = ref([]);
 const publishers = ref([]);
@@ -143,14 +144,15 @@ function closeModal() {
     modal.error = "";
 }
 
-function handleFileChange(event) {
+async function handleFileChange(event) {
     const file = event.target.files?.[0];
     if (!file) return;
+    const processed = await normalizeBookCoverFile(file);
     if (modal.previewUrl && modal.previewUrl.startsWith("blob:")) {
         URL.revokeObjectURL(modal.previewUrl);
     }
-    modal.selectedFile = file;
-    modal.previewUrl = URL.createObjectURL(file);
+    modal.selectedFile = processed;
+    modal.previewUrl = URL.createObjectURL(processed);
 }
 
 async function handleSubmitBook() {
@@ -469,7 +471,7 @@ onMounted(() => {
                         <div class="d-flex align-items-center gap-3">
                             <div
                                 class="rounded border overflow-hidden d-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 64px; height: 84px; background-color: var(--lib-surface-warm)"
+                                style="width: 60px; height: 84px; background-color: var(--lib-surface-warm)"
                             >
                                 <img
                                     v-if="modal.previewUrl"
@@ -479,12 +481,17 @@ onMounted(() => {
                                 />
                                 <i v-else class="bi bi-image text-secondary fs-4"></i>
                             </div>
-                            <input
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp,image/gif"
-                                class="form-control form-control-sm"
-                                @change="handleFileChange"
-                            />
+                            <div class="flex-grow-1">
+                                <input
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/webp,image/gif"
+                                    class="form-control form-control-sm"
+                                    @change="handleFileChange"
+                                />
+                                <div class="form-text small mb-0">
+                                    Tự động cắt viền trắng thừa (nếu có) và tối ưu ảnh bìa trước khi lưu.
+                                </div>
+                            </div>
                         </div>
                     </div>
 

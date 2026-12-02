@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import { adminService } from "@/services/admin.service";
 import { formatDateTime } from "@/utils/format";
+import { resolveNotificationLink } from "@/utils/notification";
 
 const route = useRoute();
 const router = useRouter();
@@ -32,6 +33,19 @@ async function handleMarkAllRead() {
     } catch {
         // Bỏ qua lỗi phụ
     }
+}
+
+async function handleNotificationClick(item) {
+    if (!item.DaDoc) {
+        item.DaDoc = true;
+        unreadCount.value = Math.max(0, unreadCount.value - 1);
+        try {
+            await adminService.markNotificationRead(item._id);
+        } catch {
+            // Không chặn điều hướng nếu đánh dấu đã đọc lỗi tạm thời
+        }
+    }
+    router.push(resolveNotificationLink(item, authStore.role));
 }
 
 function handleLogout() {
@@ -210,7 +224,7 @@ onMounted(loadStaffNotifications);
                                     v-if="unreadCount > 0"
                                     type="button"
                                     class="btn btn-sm btn-link p-0 text-decoration-none"
-                                    @click="handleMarkAllRead"
+                                    @click.stop="handleMarkAllRead"
                                 >
                                     Đọc tất cả
                                 </button>
@@ -219,18 +233,32 @@ onMounted(loadStaffNotifications);
                                 <div v-if="!notifications.length" class="p-3 text-center small text-secondary">
                                     Chưa có thông báo nào.
                                 </div>
-                                <div
+                                <button
                                     v-for="item in notifications"
                                     :key="item._id"
-                                    class="px-3 py-2 border-bottom small"
+                                    type="button"
+                                    class="dropdown-item text-wrap px-3 py-2 border-bottom small text-start"
                                     :style="!item.DaDoc ? 'background-color: var(--lib-surface-warm)' : ''"
+                                    @click="handleNotificationClick(item)"
                                 >
-                                    <div class="fw-semibold">{{ item.TieuDe }}</div>
-                                    <div class="text-secondary">{{ item.NoiDung }}</div>
-                                    <div class="text-secondary mt-1" style="font-size: 0.72rem">
-                                        {{ formatDateTime(item.ThoiGian) }}
+                                    <div class="d-flex align-items-start gap-2">
+                                        <span
+                                            class="mt-1 rounded-circle flex-shrink-0"
+                                            :style="{
+                                                width: '8px',
+                                                height: '8px',
+                                                backgroundColor: item.DaDoc ? '#d1d5db' : 'var(--lib-accent)',
+                                            }"
+                                        ></span>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-semibold">{{ item.TieuDe }}</div>
+                                            <div class="text-secondary">{{ item.NoiDung }}</div>
+                                            <div class="text-secondary mt-1" style="font-size: 0.72rem">
+                                                {{ formatDateTime(item.ThoiGian) }}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
+                                </button>
                             </div>
                         </div>
                     </div>

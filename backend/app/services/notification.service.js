@@ -93,13 +93,14 @@ class NotificationService {
     }
 
     // Helper nội bộ: tạo thông báo gửi đến một độc giả hoặc nhân viên cụ thể
-    async create({ MaNguoiNhan, LoaiNguoiNhan, TieuDe, NoiDung }) {
+    async create({ MaNguoiNhan, LoaiNguoiNhan, TieuDe, NoiDung, LienKet = "" }) {
         const db = MongoDB.getDb();
         const doc = {
             MaNguoiNhan,
             LoaiNguoiNhan,
             TieuDe,
             NoiDung,
+            LienKet: String(LienKet || "").trim(),
             DaDoc: false,
             ThoiGian: new Date(),
         };
@@ -108,7 +109,7 @@ class NotificationService {
     }
 
     // Helper nội bộ: gửi thông báo cho toàn bộ thủ thư / quản trị viên đang hoạt động
-    async notifyActiveStaff({ TieuDe, NoiDung }) {
+    async notifyActiveStaff({ TieuDe, NoiDung, LienKet = "" }) {
         const db = MongoDB.getDb();
         const staffs = await db
             .collection("nhanvien")
@@ -118,11 +119,13 @@ class NotificationService {
         if (!staffs.length) return;
 
         const now = new Date();
+        const cleanLink = String(LienKet || "").trim();
         const docs = staffs.map((staff) => ({
             MaNguoiNhan: staff.MSNV,
             LoaiNguoiNhan: "NHANVIEN",
             TieuDe,
             NoiDung,
+            LienKet: cleanLink,
             DaDoc: false,
             ThoiGian: now,
         }));

@@ -1,8 +1,14 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth.store";
 import { adminService } from "@/services/admin.service";
 import { getErrorMessage } from "@/services/api";
 import { formatDateTime } from "@/utils/format";
+import { resolveNotificationLink } from "@/utils/notification";
+
+const router = useRouter();
+const authStore = useAuthStore();
 
 const notifications = ref([]);
 const unreadCount = ref(0);
@@ -40,6 +46,20 @@ async function handleMarkRead(item) {
     } catch (error) {
         alert(getErrorMessage(error, "Không thể cập nhật thông báo"));
     }
+}
+
+async function handleOpenNotification(item) {
+    if (!item.DaDoc) {
+        item.DaDoc = true;
+        unreadCount.value = Math.max(0, unreadCount.value - 1);
+        try {
+            const data = await adminService.markNotificationRead(item._id);
+            unreadCount.value = data.unreadCount ?? unreadCount.value;
+        } catch {
+            // Không chặn điều hướng nếu đánh dấu đã đọc lỗi tạm thời
+        }
+    }
+    router.push(resolveNotificationLink(item, authStore.role));
 }
 
 async function handleMarkAllRead() {
@@ -110,8 +130,12 @@ onMounted(fetchNotifications);
                 <div
                     v-for="item in visibleNotifications"
                     :key="item._id"
-                    class="lib-card p-3 d-flex align-items-start justify-content-between gap-3"
+                    class="lib-card notification-item-clickable p-3 d-flex align-items-start justify-content-between gap-3"
                     :style="!item.DaDoc ? 'background-color: var(--lib-surface-warm); border-color: #e5d5bc' : ''"
+                    role="button"
+                    tabindex="0"
+                    @click="handleOpenNotification(item)"
+                    @keydown.enter="handleOpenNotification(item)"
                 >
                     <div class="d-flex gap-3">
                         <span
@@ -125,8 +149,11 @@ onMounted(fetchNotifications);
                         <div>
                             <div class="fw-semibold mb-1">{{ item.TieuDe }}</div>
                             <p class="small text-secondary mb-1">{{ item.NoiDung }}</p>
-                            <div class="text-secondary" style="font-size: 0.78rem">
-                                {{ formatDateTime(item.ThoiGian) }}
+                            <div class="d-flex align-items-center gap-3 text-secondary" style="font-size: 0.78rem">
+                                <span>{{ formatDateTime(item.ThoiGian) }}</span>
+                                <span class="fw-medium" style="color: var(--lib-primary)">
+                                    Xem liên quan <i class="bi bi-arrow-right ms-1"></i>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -135,7 +162,7 @@ onMounted(fetchNotifications);
                         v-if="!item.DaDoc"
                         type="button"
                         class="btn btn-sm btn-lib-outline text-nowrap flex-shrink-0"
-                        @click="handleMarkRead(item)"
+                        @click.stop="handleMarkRead(item)"
                     >
                         Đánh dấu đã đọc
                     </button>

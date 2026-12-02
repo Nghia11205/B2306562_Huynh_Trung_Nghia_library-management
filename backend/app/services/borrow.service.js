@@ -228,6 +228,7 @@ class BorrowService {
         await notificationService.notifyActiveStaff({
             TieuDe: "Có yêu cầu mượn sách mới",
             NoiDung: `Độc giả ${reqUser.hoTen} (${reqUser.code}) vừa đăng ký mượn: ${bookNames}.`,
+            LienKet: "/admin/borrows?tab=ChoDuyet",
         });
 
         return enriched;
@@ -403,6 +404,7 @@ class BorrowService {
             LoaiNguoiNhan: "DOCGIA",
             TieuDe: "Yêu cầu mượn sách đã được duyệt",
             NoiDung: `Phiếu mượn sách "${bookAfterDecrement.TenSach}" (${borrow.MaSach}) đã được duyệt. Vui lòng đến thư viện nhận sách.`,
+            LienKet: "/profile?tab=ChoNhan",
         });
 
         const [enriched] = await this.enrichBorrows([updatedBorrow]);
@@ -438,6 +440,7 @@ class BorrowService {
             LoaiNguoiNhan: "DOCGIA",
             TieuDe: "Yêu cầu mượn sách bị từ chối",
             NoiDung: `Yêu cầu mượn sách "${book ? book.TenSach : updatedBorrow.MaSach}" bị từ chối. Lý do: ${lyDo}.`,
+            LienKet: "/profile?tab=LichSu",
         });
 
         const [enriched] = await this.enrichBorrows([updatedBorrow]);
@@ -485,6 +488,7 @@ class BorrowService {
             LoaiNguoiNhan: "DOCGIA",
             TieuDe: "Bàn giao sách thành công",
             NoiDung: `Bạn đã nhận sách "${updatedBook ? updatedBook.TenSach : updatedBorrow.MaSach}". Hạn trả sách: ${formatDateVi(dueDate)}.`,
+            LienKet: "/profile?tab=DangMuon",
         });
 
         const [enriched] = await this.enrichBorrows([updatedBorrow]);
@@ -580,6 +584,7 @@ class BorrowService {
             LoaiNguoiNhan: "DOCGIA",
             TieuDe: "Gia hạn mượn sách thành công",
             NoiDung: `Sách "${book ? book.TenSach : borrow.MaSach}" đã được gia hạn thêm ${config.business.extendDays} ngày. Hạn trả mới: ${formatDateVi(newDueDate)}.`,
+            LienKet: "/profile?tab=DangMuon",
         });
 
         const [enriched] = await this.enrichBorrows([updatedBorrow]);
@@ -645,6 +650,7 @@ class BorrowService {
                 LoaiNguoiNhan: "DOCGIA",
                 TieuDe: "Xác nhận trả sách trễ hạn",
                 NoiDung: `Bạn đã trả sách "${bookTitle}" trễ ${soNgayTre} ngày. Phí phạt: ${tienPhat.toLocaleString("vi-VN")}đ.${blacklistText}`,
+                LienKet: "/profile?tab=LichSu",
             });
         } else {
             await notificationService.create({
@@ -652,6 +658,7 @@ class BorrowService {
                 LoaiNguoiNhan: "DOCGIA",
                 TieuDe: "Xác nhận trả sách thành công",
                 NoiDung: `Thư viện đã nhận lại sách "${bookTitle}" đúng hạn. Cảm ơn bạn!`,
+                LienKet: "/profile?tab=LichSu",
             });
         }
 
@@ -712,6 +719,7 @@ class BorrowService {
             LoaiNguoiNhan: "DOCGIA",
             TieuDe: "Ghi nhận mất sách và bồi thường",
             NoiDung: `Phiếu mượn sách "${bookTitle}" đã được ghi nhận mất sách. Mức bồi thường: ${tienBoiThuong.toLocaleString("vi-VN")}đ.${blacklistText}`,
+            LienKet: "/profile?tab=LichSu",
         });
 
         const [enriched] = await this.enrichBorrows([updatedBorrow]);
