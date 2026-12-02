@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth.store";
 import ReaderLayout from "@/layouts/ReaderLayout.vue";
 import HomeView from "@/views/reader/HomeView.vue";
+import BookDetailView from "@/views/reader/BookDetailView.vue";
 import LoginView from "@/views/reader/LoginView.vue";
 import RegisterView from "@/views/reader/RegisterView.vue";
 import AdminLoginView from "@/views/admin/AdminLoginView.vue";
@@ -22,7 +23,7 @@ const routes = [
             {
                 path: "books/:id",
                 name: "book-detail",
-                component: PlaceholderView,
+                component: BookDetailView,
                 meta: { title: "Chi tiết sách — Thư viện Trực tuyến" },
             },
             {
